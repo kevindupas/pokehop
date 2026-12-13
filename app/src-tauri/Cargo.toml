@@ -1,6 +1,6 @@
 [package]
 name = "pokehop"
-version = "0.1.2"
+version = "0.1.3"
 description = "Move your Gen 3 Pokémon to Black & White in one hop"
 authors = ["Kévin Dupas"]
 license = "MIT"
