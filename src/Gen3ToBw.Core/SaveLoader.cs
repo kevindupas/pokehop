@@ -250,12 +250,17 @@ public static class SaveLoader
             .ToList(),
         TrainerGender = sav.Gender,
         Money = sav.Money,
-        Badges = System.Numerics.BitOperations.PopCount((uint)(sav switch
+        // Gen 2 has 16 badges (Johto, then Kanto); Sun, Moon, Ultra Sun and Ultra Moon have none (trial stamps).
+        Badges = System.Numerics.BitOperations.PopCount(sav switch
         {
-            SAV3 s3 => s3.Badges,
-            SAV5 s5 => s5.Misc.Badges,
-            _ => 0,
-        } & 0xFF)),
+            SAV1 s1 => (uint)s1.Badges & 0xFFu,
+            SAV2 s2 => (uint)s2.Badges & 0xFFFFu,
+            SAV3 s3 => (uint)s3.Badges & 0xFFu,
+            SAV4 s4 => (uint)s4.Badges & 0xFFu,
+            SAV5 s5 => (uint)s5.Misc.Badges & 0xFFu,
+            SAV6 s6 => (uint)s6.Badges & 0xFFu,
+            _ => 0u,
+        }),
         DexSeen = sav.SeenCount,
         DexCaught = sav.CaughtCount,
         DexMax = sav.MaxSpeciesID,

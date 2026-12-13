@@ -113,7 +113,7 @@ An impossible fix (move outside the list, nothing to fix) refuses the Pokémon w
 | `boxCount`, `boxSlotCount` | `number` | 14×30 in Gen 3, 24×30 in Gen 5 |
 | `boxNames` | `string[]` | box names in the save |
 | `trainerGender` | `number` | `0` = boy, `1` = girl |
-| `money`, `badges` | `number` | `badges`: number of badges, out of 8 |
+| `money`, `badges` | `number` | `badges`: number of badges, out of 8 (16 in Gold, Silver and Crystal; always 0 in Sun, Moon, Ultra Sun and Ultra Moon, which have trial stamps instead) |
 | `dexSeen`, `dexCaught`, `dexMax` | `number` | `dexMax`: size of the game's National Pokédex |
 | `nationalDex` | `boolean \| null` | National Pokédex unlocked |
 | `warnings` | `string[]` | non-blocking problems of this save |

@@ -69,8 +69,9 @@ export function SaveInfo({
     )
 
   const s = info.save
-  // Badges are only read from the Gen 3 and Gen 5 saves.
-  const badges = s.kind === 'gen3' || s.kind === 'gen5'
+  // Gen 2 has 16 badges (Johto and Kanto); Gen 7 has none, only trial stamps.
+  const badges = s.kind !== 'gen7'
+  const badgeMax = s.kind === 'gen2' ? 16 : 8
   return (
     <div className={`${box} @container`}>
       <div className="flex items-center gap-4 px-4 py-3.5">
@@ -114,9 +115,9 @@ export function SaveInfo({
           </div>
           <div className="grid grid-cols-2 gap-2.5 @[560px]:grid-cols-4">
             {badges && (
-              <Tile icon="medal" label={t.card.badges} value={`${s.badges}/8`}>
-                <div className="flex gap-[3px] pl-0.5">
-                  {Array.from({ length: 8 }, (_, i) => (
+              <Tile icon="medal" label={t.card.badges} value={`${s.badges}/${badgeMax}`}>
+                <div className="flex flex-wrap gap-[3px] pl-0.5">
+                  {Array.from({ length: badgeMax }, (_, i) => (
                     <span
                       key={i}
                       className={`h-2 w-2 rotate-45 rounded-[2px] ${i < s.badges ? 'bg-warn' : 'bg-ink-700'}`}
