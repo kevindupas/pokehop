@@ -28,13 +28,12 @@ export function FixDialog({
   const [replacement, setReplacement] = useState<number | null>(current?.replacement ?? null)
   const hmIds = new Set(f.hms.map((h) => h.id))
 
-  // Moves before the fix: those of the original Pokémon (rebuilt if it is already fixed).
+  // Moves before the fix: those of the Pokémon as it is, or rebuilt when the fix is already applied (its HM moves
+  // forgotten, the relearned move added).
   const before =
     current && mon.fixesApplied.length > 0
-      ? [...mon.info.moves.filter((m) => m.id !== current?.replacement), ...f.hms]
+      ? [...mon.info.moves.filter((m) => m.id !== current.replacement), ...f.hms]
       : mon.info.moves
-        ? [...mon.info.moves.filter((m) => m.id !== current?.replacement), ...f.hms]
-        : mon.info.moves
   const kept = before.filter((m) => !hmIds.has(m.id))
   const learned = f.replacements.find((m) => m.id === replacement) ?? null
   const after = f.hms.length > 0 ? [...kept, ...(learned ? [learned] : [])] : before
