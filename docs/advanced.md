@@ -47,7 +47,7 @@ route exists:
 PokeHop then checks every Pokémon of the starting save and gives each one the free slot it would go
 to. **Back** (or **Your saves** at the top) returns to the two saves without losing them.
 
-![Emerald to X: 34 go, 1 refused](assets/shots/adv-board.webp)
+![Emerald to X: 33 go, 2 refused](assets/shots/adv-board.webp)
 
 Click a Pokémon to see its details. A refused one says why, and what to do in the game:
 

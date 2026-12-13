@@ -56,15 +56,20 @@ Some Pokémon are refused by Pal Park but can be fixed, exactly as you would in 
 
 ![A Wingull that knows Fly: fixable](assets/shots/gen3-pokemon-fixable.webp)
 
-**Fix this Pokémon**, or **Fix N Pokémon** at the top to fix them all. PokeHop lists what changes
-before doing anything:
+**Fix this Pokémon**, in its details, fixes that Pokémon only. PokeHop shows its moves before and
+after, and you can have it relearn a move it can already know at its level:
 
-![The fix confirmation](assets/shots/gen3-fix.webp)
+![Fixing Wingull: it forgets Fly](assets/shots/gen3-fix.webp)
 
 The fixed Pokémon is converted and checked again like the others. Your Gen 3 save still doesn't
 change: the fix only applies to the copy that goes to Black/White.
 
 ![The same Wingull, fixed](assets/shots/gen3-pokemon-fixed.webp)
+
+When several Pokémon can be fixed, in one save or in several, **Fix N Pokémon** at the top fixes
+them all at once. PokeHop lists what changes for each one before doing anything:
+
+![Marill, Psyduck and Pidgey fixed at once](assets/shots/gen3-fix-all.webp)
 
 Click **Black/White preview**.
 

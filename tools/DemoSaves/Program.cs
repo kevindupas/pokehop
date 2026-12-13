@@ -31,7 +31,9 @@ Fill(emerald, GameVersion.E, 0,
     Species.Barboach, Species.Corphish, Species.Baltoy, Species.Feebas, Species.Kecleon, Species.Absol);
 Fill(emerald, GameVersion.E, 1, Species.Marill, Species.Geodude, Species.Tentacool, Species.Magikarp, Species.Spheal);
 Edit(emerald, Species.Zigzagoon, pk => pk.HeldItem = 13);
-Edit(emerald, Species.Wingull, pk => { pk.SetMove(Array.IndexOf(pk.Moves, (ushort)0), (ushort)Move.Fly); pk.HealPP(); });
+// Fixable ones, to fix one by one or all at once: Wingull knows Fly, Marill knows Surf.
+Edit(emerald, Species.Wingull, pk => Teach(pk, Move.Fly));
+Edit(emerald, Species.Marill, pk => Teach(pk, Move.Surf));
 Played(emerald, 61, 873_210);
 emerald.Badges = 0xFF;
 emerald.NationalDex = true;
@@ -44,6 +46,9 @@ fireRed.Version = GameVersion.FR;
 Fill(fireRed, GameVersion.FR, 0,
     Species.Charmander, Species.Pidgey, Species.Rattata, Species.Caterpie, Species.Pikachu, Species.Oddish,
     Species.Psyduck, Species.Growlithe, Species.Abra, Species.Geodude, Species.Ponyta, Species.Magnemite);
+// Fixable too: Psyduck knows Surf, Pidgey holds an Orange Mail.
+Edit(fireRed, Species.Psyduck, pk => Teach(pk, Move.Surf));
+Edit(fireRed, Species.Pidgey, pk => pk.HeldItem = 121);
 Played(fireRed, 38, 245_600);
 fireRed.Badges = 0xFF;
 Dex(fireRed, seen: 131, caught: 104, from: 1);
@@ -169,6 +174,14 @@ static PKM Legal(SaveFile sav, Species species, GameVersion version)
             return pk;
     }
     throw new InvalidOperationException($"No legal {species} found in {version}.");
+}
+
+// Teaches a move in the first free slot, or in place of the last move when all four are taken.
+static void Teach(PKM pk, Move move)
+{
+    var slot = Array.IndexOf(pk.Moves, (ushort)0);
+    pk.SetMove(slot < 0 ? 3 : slot, (ushort)move);
+    pk.HealPP();
 }
 
 static void Edit(SaveFile sav, Species species, Action<PKM> change)
