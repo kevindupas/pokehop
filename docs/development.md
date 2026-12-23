@@ -17,6 +17,8 @@ nav_order: 11
 | `src/Gen3ToBw.Cli` | The `pokehop` command line tool. |
 | `tests/Gen3ToBw.Tests` | xUnit tests, on saves generated with PKHeX.Core. |
 | `app` | The app (macOS, Windows, Linux): Tauri (Rust) and React. It runs the command line tool as a sidecar. |
+| `src/PokeHop.Mobile` | The commands of the Android app, its save folders and its 3DS link (C#, testable on any computer). |
+| `src/PokeHop.Android` | The Android app: a WebView showing the interface of `app`, on top of `PokeHop.Mobile`. |
 | `tools/DemoSaves` | Writes the fake saves used for the documentation. |
 | `tools/doc-shots` | Takes the documentation screenshots. |
 | `docs` | This documentation: the website, also bundled into the app. |
@@ -31,6 +33,19 @@ cd app && npm install
 npm run tauri dev                # the app, in development
 cd src-tauri && cargo test       # Rust tests
 ```
+
+The Android app is not in the solution, so that `dotnet test` works without the Android tools:
+
+```bash
+dotnet workload install android  # once; also needs the Android SDK and Java 17 or 21
+scripts/build-android.sh         # dist/android/PokeHop-Release.apk
+```
+
+On consoles with two screens, `SecondScreen.cs` moves the interface to the lower screen and opens a second
+WebView (`index.html#companion`) on the upper one, which only draws what it is sent
+(`app/src/handheld/scene.ts`). The AYN Thor's WebView can be as old as Chrome 109: no `color-mix()`.
+
+A `Debug` build (`scripts/build-android.sh Debug`) can be inspected from `chrome://inspect`.
 
 `dotnet test` also runs two tests on your own saves in `./saves`, skipped if the files are missing:
 valid checksums when reading, a full round trip, and unchanged SHA-256 of the inputs. To check the
@@ -62,6 +77,9 @@ the real command line tool on those saves. Only the 3DS is pretend. The screensh
 `docs/assets/shots`, as 1920×1200 WebP images (taken at twice the screen resolution, then scaled
 down). Converting them needs `cwebp` (`brew install webp`).
 
+The pictures with devices (README banner, phone, AYN Thor, link preview) are put together from
+screenshots by `node tools/doc-shots/art/art.mjs`.
+
 ## This documentation
 
 The same Markdown files make the website and the **Documentation** page of the app. The website uses
@@ -71,11 +89,33 @@ branch. The app bundles the pages and their screenshots, so it works offline.
 ## Release
 
 Push a version tag, for example `v0.2.0`, after setting the same version in
-`app/src-tauri/tauri.conf.json`:
+`app/src-tauri/tauri.conf.json`, `Cargo.toml` and `Cargo.lock`:
 
 ```bash
 git tag v0.2.0 && git push origin v0.2.0
 ```
 
-GitHub Actions builds the macOS (Apple Silicon), Windows and Linux installers and attaches them to a
-draft release. Check it, then publish it.
+GitHub Actions builds the macOS (Apple Silicon), Windows and Linux installers and the Android APK, and
+attaches them to a draft release. Check it, then publish it.
+
+### Android signing key
+
+Android only updates an app with an APK signed by the same key. Create the key once:
+
+```bash
+keytool -genkeypair -keystore pokehop.keystore -alias pokehop -keyalg RSA -keysize 4096 -validity 10000
+```
+
+{: .warning }
+Keep a copy of this file and its password somewhere safe, outside the repository. If they are lost, the
+installed apps can no longer be updated: they would have to be uninstalled, journal included.
+
+Then add three secrets to the GitHub repository (**Settings → Secrets and variables → Actions**):
+
+| Secret | Value |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | The output of `base64 -i pokehop.keystore` |
+| `ANDROID_KEY_ALIAS` | `pokehop` |
+| `ANDROID_KEYSTORE_PASSWORD` | The password chosen above |
+
+Without them, the release is made without an APK.

@@ -1,4 +1,4 @@
-# Builds the app for macOS, Windows and Linux when a version tag (v*) is pushed, and attaches the
+# Builds the app for macOS, Windows, Linux and Android when a version tag (v*) is pushed, and attaches the
 # installers to a draft GitHub release. The draft is published by hand once it has been checked.
 name: Release
 
@@ -67,3 +67,65 @@ jobs:
           releaseDraft: true
           prerelease: false
           args: --bundles ${{ matrix.bundles }}
+
+  # After the others: they create the draft release. See docs/development.md for the signing key.
+  android:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      # An APK signed with another key could never be updated: without the key, no APK.
+      - name: Signing key
+        id: key
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: the APK is not built."
+          else
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/pokehop.keystore"
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.ready
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.key.outputs.ready
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-java@v4
+        if: steps.key.outputs.ready
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.ready
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Android tools
+        if: steps.key.outputs.ready
+        run: |
+          dotnet workload install android
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null || true
+
+      - name: APK
+        if: steps.key.outputs.ready
+        env:
+          ANDROID_KEYSTORE: ${{ runner.temp }}/pokehop.keystore
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          (cd app && npm ci)
+          bash scripts/build-android.sh Release
+          mv dist/android/PokeHop-Release.apk "dist/android/PokeHop_${GITHUB_REF_NAME#v}_android.apk"
+
+      - name: Add to the draft release
+        if: steps.key.outputs.ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" dist/android/PokeHop_*_android.apk --clobber
