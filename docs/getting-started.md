@@ -11,8 +11,9 @@ nav_order: 2
 
 ## What you need
 
-- **A computer**: a Mac with Apple Silicon (M1 or later), a Windows PC or a Linux PC.
-- **Your saves**, as files on the computer (see below).
+- **A computer**: a Mac with Apple Silicon (M1 or later), a Windows PC or a Linux PC. Or **an Android
+  device**: see [Android and AYN Thor](android.md).
+- **Your saves**, as files on that device (see below).
 - To put a save back in a 3DS or DS game: **a 3DS with Luma3DS** and the **Checkpoint** app.
 - Optional, to skip the SD card: the **ftpd** app on the 3DS, on the same Wi-Fi as the computer
   (see [Wireless 3DS](wireless-3ds.md)).
@@ -27,9 +28,10 @@ Download the installer for your system from the
 | **macOS** (Apple Silicon) | `PokeHop_x.y.z_aarch64.dmg` | Open the `.dmg` and drag PokeHop to Applications. The app isn't signed by Apple yet: the first time, right-click it and choose **Open**. |
 | **Windows** | `PokeHop_x.y.z_x64-setup.exe` | Run the installer. If SmartScreen stops it, click **More info**, then **Run anyway**. |
 | **Linux** | `PokeHop_x.y.z_amd64.AppImage` or `.deb` | Make the AppImage executable (`chmod +x`) and run it, or install the `.deb`. |
+| **Android** | `PokeHop_x.y.z_android.apk` | See [Android and AYN Thor](android.md#install). |
 
 {: .note }
-The Windows and Linux versions are new: tell us on GitHub if something doesn't work.
+The Windows, Linux and Android versions are new: tell us on GitHub if something doesn't work.
 
 To build it yourself instead, see [Development](development.md).
 

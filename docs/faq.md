@@ -58,6 +58,11 @@ Windows and Linux: yes, there is an installer for each in every
 on GitHub if something doesn't work. Intel Macs: not yet, but PokeHop can be built for them from the
 source code (see [Development](development.md)).
 
+## Does it work on Android? On iPhone?
+
+Android: yes, from Android 10, on phones and on the two screens of the AYN Thor. See
+[Android and AYN Thor](android.md). iPhone: no.
+
 ## Which languages?
 
 The app and the command line tool speak English, French, Spanish, German, Italian and Japanese. The

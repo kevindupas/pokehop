@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- The pictures of the README and of the Android page: real screenshots in drawn devices. Rendered by art.mjs. -->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: S; src: url(../../../app/node_modules/@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2); font-weight: 200 900; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: transparent; font-family: S, sans-serif; color: #eef3fb; }
+  .view { display: none; position: relative; overflow: hidden; }
+  .bg { background: radial-gradient(70% 90% at 50% 0%, #15335a 0%, transparent 70%), radial-gradient(50% 60% at 95% 100%, #123f35 0%, transparent 70%), #0a0e17; border-radius: 28px; }
+  img { display: block; width: 100%; }
+  .win { position: absolute; border: 1px solid #33425f; border-radius: 14px; overflow: hidden; background: #0a0e17; box-shadow: 0 40px 90px #000a; }
+  .bar { height: 30px; display: flex; gap: 8px; align-items: center; padding: 0 14px; background: #161d2c; }
+  .bar i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; } .bar i + i { background: #febc2e; } .bar i + i + i { background: #28c840; }
+  .phone { position: absolute; padding: 13px 30px; border-radius: 42px; background: linear-gradient(#2a3448, #141a27); border: 1.5px solid #48587a; box-shadow: 0 34px 70px #000b; }
+  .phone img { border-radius: 16px; }
+  .phone::before { content: ''; position: absolute; left: 11px; top: 50%; width: 9px; height: 9px; border-radius: 50%; margin-top: -4px; background: #05070c; border: 1px solid #48587a; }
+  /* The two screens of the Thor: a lid, a hinge, a base with its stick, pad and buttons. */
+  .thor { position: absolute; width: 760px; filter: drop-shadow(0 34px 50px #000b); }
+  .lid { padding: 20px 44px 18px; border-radius: 34px 34px 12px 12px; background: linear-gradient(#333c4f, #202737); border: 1.5px solid #4c5a78; }
+  .lid img, .base .low { border-radius: 8px; border: 2px solid #05070c; }
+  .hinge { height: 16px; margin: 0 60px; background: linear-gradient(#0d111a, #2b3446, #0d111a); border-radius: 4px; }
+  .base { position: relative; display: flex; justify-content: center; padding: 18px 0 22px; border-radius: 12px 12px 44px 44px; background: linear-gradient(#2b3446, #1b2130); border: 1.5px solid #4c5a78; }
+  .base .low { width: 440px; }
+  .stick { position: absolute; width: 76px; height: 76px; border-radius: 50%; background: radial-gradient(circle at 40% 32%, #4a5670, #171c28 70%); border: 3px solid #0e121b; }
+  .pad { position: absolute; left: 41px; top: 150px; width: 84px; height: 84px; }
+  .pad::before, .pad::after { content: ''; position: absolute; background: #0e121b; border-radius: 6px; }
+  .pad::before { left: 29px; top: 0; width: 26px; height: 84px; } .pad::after { top: 29px; left: 0; width: 84px; height: 26px; }
+  .abxy b { position: absolute; width: 32px; height: 32px; border-radius: 50%; background: #0e121b; color: #9fb0cc; font: 700 15px/32px S; text-align: center; }
+  h1 { font-weight: 800; letter-spacing: -.02em; line-height: 1.04; }
+  .tag { color: #a9b8d2; }
+  .cap { position: absolute; color: #a9b8d2; font-weight: 600; font-size: 21px; text-align: center; }
+</style>
+<body>
+<template id="thor"><div class="lid"><img data-s="up"></div><div class="hinge"></div>
+  <div class="base"><span class="stick" style="left:45px;top:44px"></span><span class="pad"></span><img class="low" data-s="low">
+  <span class="abxy"><b style="right:67px;top:42px">X</b><b style="right:100px;top:75px">Y</b><b style="right:34px;top:75px">A</b><b style="right:67px;top:108px">B</b></span>
+  <span class="stick" style="right:45px;top:166px"></span></div></template>
+
+<div class="view bg" id="hero" style="width:1800px;height:1120px">
+  <div style="position:absolute;left:0;right:0;top:52px;text-align:center"><h1 style="font-size:64px">Your old Pokémon. Your newer games. One hop.</h1>
+  <p class="tag" style="font-size:28px;margin-top:12px">On your computer, on your phone, and on both screens of the AYN Thor</p></div>
+  <div class="win" style="left:64px;top:236px;width:1010px"><div class="bar"><i></i><i></i><i></i></div><img src="../../../docs/assets/shots/home.webp"></div>
+  <div class="phone" style="left:120px;top:716px;width:760px"><img src="../../../app/src/handheld/guide/en-box.webp"></div>
+  <div class="thor" data-shot="box" style="left:980px;top:210px"></div>
+</div>
+
+<div class="view bg" id="thor-box" style="width:1500px;height:925px">
+  <div class="thor" data-shot="box" style="left:36px;top:52px;transform:scale(.93);transform-origin:0 0"></div>
+  <div class="thor" data-shot="done" style="left:760px;top:52px;transform:scale(.93);transform-origin:0 0"></div>
+  <p class="cap" style="left:36px;width:707px;bottom:22px">Tap below, look above</p><p class="cap" style="left:760px;width:707px;bottom:22px">Written, read back, checked</p>
+</div>
+
+<div class="view bg" id="phone" style="width:1500px;height:800px">
+  <div class="phone" style="left:36px;top:36px;width:706px"><img src="../../../app/src/handheld/guide/en-home.webp"></div>
+  <div class="phone" style="left:758px;top:36px;width:706px"><img src="../../../app/src/handheld/guide/en-saves.webp"></div>
+  <div class="phone" style="left:36px;top:412px;width:706px"><img src="../../../app/src/handheld/guide/en-box.webp"></div>
+  <div class="phone" style="left:758px;top:412px;width:706px"><img src="../../../app/src/handheld/guide/en-arrival.webp"></div>
+</div>
+
+<div class="view bg" id="social" style="width:1280px;height:640px;border-radius:0">
+  <img src="../../../app/src-tauri/icons/app-icon.svg" style="position:absolute;left:56px;top:92px;width:128px">
+  <h1 style="position:absolute;left:64px;top:240px;font-size:88px">PokeHop</h1>
+  <p style="position:absolute;left:64px;top:346px;width:480px;font-size:32px;line-height:1.25;font-weight:600">Move your Pokémon from old saves to newer games, in one hop.</p>
+  <p class="tag" style="position:absolute;left:64px;top:490px;font-size:23px">macOS · Windows · Linux · Android · AYN Thor</p>
+  <div class="thor" data-shot="box" style="left:590px;top:22px;transform:scale(.83);transform-origin:0 0"></div>
+</div>
+<div class="view" id="frame" style="width:760px;height:860px"><div class="thor" data-shot="box" style="left:0;top:0;filter:none"></div></div>
+<script>
+  for (const d of document.querySelectorAll('.thor')) {
+    d.append(document.querySelector('#thor').content.cloneNode(true))
+    for (const i of d.querySelectorAll('[data-s]')) i.src = `thor-${d.dataset.shot}-${i.dataset.s}.webp`
+  }
+  document.querySelector('#' + location.hash.slice(1)).style.display = 'block'
+</script>

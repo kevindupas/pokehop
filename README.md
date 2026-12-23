@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/kevindupas/pokehop/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/kevindupas/pokehop?style=flat-square&color=4fc3f7&label=release&cacheSeconds=3600"></a>
   <a href="https://github.com/kevindupas/pokehop/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/kevindupas/pokehop/total?style=flat-square&color=66bb6a&cacheSeconds=3600"></a>
-  <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20·%20Windows%20·%20Linux-1b2233?style=flat-square">
+  <img alt="macOS, Windows, Linux, Android" src="https://img.shields.io/badge/macOS%20·%20Windows%20·%20Linux%20·%20Android-1b2233?style=flat-square">
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512bd4?style=flat-square&logo=dotnet&logoColor=white">
   <img alt="Tauri 2" src="https://img.shields.io/badge/Tauri-2-24c8db?style=flat-square&logo=tauri&logoColor=white">
   <img alt="PKHeX.Core" src="https://img.shields.io/badge/PKHeX.Core-26.12-e53935?style=flat-square">
@@ -24,18 +24,20 @@
   &nbsp;·&nbsp;
   <a href="https://kevindupas.github.io/pokehop/"><b>Documentation</b></a>
   &nbsp;·&nbsp;
+  <a href="https://kevindupas.github.io/pokehop/android.html"><b>Android &amp; AYN Thor</b></a>
+  &nbsp;·&nbsp;
   <a href="https://kevindupas.github.io/pokehop/faq.html"><b>FAQ</b></a>
 </p>
 
 <p align="center">
-  <img src="docs/assets/shots/home.webp" alt="The PokeHop home screen" width="900">
+  <img src="docs/assets/hero.webp" alt="PokeHop on a computer, on a phone and on the two screens of the AYN Thor" width="100%">
 </p>
 
 ## Why PokeHop?
 
 Moving a Gen 3 team to Black and White the official way takes a DS with a Game Boy Advance slot,
 Pal Park (six Pokémon a day), then Poké Transfer between two DS systems. PokeHop does the whole trip
-on your computer, for hundreds of Pokémon at once, and gives you **exactly what the official tools
+on your computer or your phone, for hundreds of Pokémon at once, and gives you **exactly what the official tools
 would have given you**. From there, your Pokémon continue on the real route: Poké Transporter →
 Pokémon Bank → Pokémon HOME.
 
@@ -44,6 +46,7 @@ Pokémon Bank → Pokémon HOME.
 - **In bulk**: Several saves in one trip, boxes filled 30 at a time, and nothing already in your save is ever overwritten.
 - **Fixes, if you want**: A Pokémon that knows an HM or holds Mail can be fixed the way the game allows: Move Deleter, Move Reminder, Mail taken back.
 - **Wireless 3DS**: Fetch the save from Checkpoint and send the new one back over Wi-Fi, with ftpd.
+- **In your pocket**: The Android app does it all without a computer, on a phone or on the two screens of the AYN Thor.
 - **Built-in documentation**: Every step explained with screenshots, right inside the app. Works offline.
 - **6 languages**: English, French, Spanish, German, Italian and Japanese. The language never changes the Pokémon written.
 
@@ -58,7 +61,29 @@ Pokémon Bank → Pokémon HOME.
 The first two follow Nintendo's steps exactly. The advanced transfer is a shortcut that skips the
 consoles in between, but each Pokémon still goes through every official conversion on the way.
 
-## Screenshots
+## On Android, and on both screens of the AYN Thor
+
+<table>
+  <tr>
+    <td width="42%"><img src="docs/assets/transfer.webp" alt="A transfer on the AYN Thor: the Pokémon fly from Emerald to Black on the upper screen"></td>
+    <td>
+      <b>Used like a DS.</b> Press on the lower screen; the upper one shows the Pokémon, your boxes, and the
+      trip as it happens. Touch and buttons both do everything.<br><br>
+      <b>A real phone layout.</b> The box on the left, the Pokémon on the right, everything under your thumbs.<br><br>
+      <b>Finds your saves.</b> Link your emulator's folder once (RetroArch <code>.srm</code> included), open a
+      single file, or fetch the save from the 3DS over Wi-Fi.<br><br>
+      <b>Same engine, same rules.</b> PKHeX.Core runs on the device: same conversions, same legality check, and
+      your saves are only ever read.<br><br>
+      <a href="https://kevindupas.github.io/pokehop/android.html"><b>Android and AYN Thor guide →</b></a>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/assets/shots/android-phone.webp" alt="PokeHop on a phone: the routes, the saves, a box, the arrival" width="100%">
+</p>
+
+## On a computer
 
 <table>
   <tr>
@@ -81,7 +106,7 @@ consoles in between, but each Pokémon still goes through every official convers
 
 ## Download
 
-Get the installer for your system from the
+Get the file for your system from the
 **[latest release](https://github.com/kevindupas/pokehop/releases/latest)**.
 
 | System | File | First launch |
@@ -89,9 +114,10 @@ Get the installer for your system from the
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/icons/apple-white.svg"><img src="docs/assets/icons/apple-black.svg" width="18" height="18" align="top" alt=""></picture> **macOS** (Apple Silicon) | `.dmg` | Drag PokeHop to Applications. The app isn't signed by Apple yet: the first time, right-click it and choose **Open**. |
 | <img src="docs/assets/icons/windows-11.svg" width="18" height="18" align="top" alt=""> **Windows** | `-setup.exe` | If SmartScreen stops it, click **More info**, then **Run anyway**. |
 | <img src="docs/assets/icons/tux.svg" width="18" height="18" align="top" alt=""> **Linux** | `.AppImage` or `.deb` | `chmod +x` the AppImage and run it, or install the `.deb`. |
+| <img src="docs/assets/icons/android.svg" width="18" height="18" align="top" alt=""> **Android** (10 or later, arm64) | `_android.apk` | Open it on the device and allow your browser to install apps. The same file is for phones and for the AYN Thor. |
 
 > [!NOTE]
-> The Windows and Linux versions are new. If something doesn't work, please
+> The Windows, Linux and Android versions are new: the first time, send two or three Pokémon. If something doesn't work, please
 > [open an issue](https://github.com/kevindupas/pokehop/issues).
 
 Then follow **[Before you start](https://kevindupas.github.io/pokehop/getting-started.html)**:
@@ -123,6 +149,7 @@ cd app
 npm install
 npm run tauri dev              # the app, in development
 npm run tauri build            # the installer for your system
+cd .. && scripts/build-android.sh   # the Android app (needs the Android SDK)
 ```
 
 More in [Development](https://kevindupas.github.io/pokehop/development.html): project layout,

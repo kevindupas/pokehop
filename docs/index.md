@@ -10,13 +10,15 @@ the official tools would have given you. Every Pokémon goes through the same co
 Poké Transfer or Poké Transporter, then through PKHeX's legality check. Your original saves are
 never changed: PokeHop always writes a new file.
 
+It runs on macOS, Windows, Linux and [Android](android.md), the two screens of the AYN Thor included.
+
 ![The PokeHop home screen](assets/shots/home.webp)
 
 ## What it replaces
 
 Moving a Gen 3 team to Black and White the official way takes a DS with a Game Boy Advance slot,
 Pal Park (six Pokémon a day, per cartridge), then Poké Transfer between two DS systems. PokeHop does
-the whole trip on your computer, for hundreds of Pokémon at once. From there, they continue on the real
+the whole trip on your computer or your phone, for hundreds of Pokémon at once. From there, they continue on the real
 route: Poké Transporter → Pokémon Bank → Pokémon HOME.
 
 ## Three ways in
@@ -45,8 +47,9 @@ Trades within a generation work too, for example Emerald to FireRed.
 ## Start here
 
 1. [Before you start](getting-started.md): what you need, and how to get your saves.
-2. Pick your route in the table above.
-3. If a Pokémon is refused, [Why a Pokémon is refused](refused.md) explains what to do.
+2. On a phone or an AYN Thor: [Android and AYN Thor](android.md).
+3. Pick your route in the table above.
+4. If a Pokémon is refused, [Why a Pokémon is refused](refused.md) explains what to do.
 
 {: .note }
 PokeHop only accepts legitimate Pokémon. It has no "force" mode: a Pokémon that the official tools

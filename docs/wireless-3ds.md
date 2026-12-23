@@ -7,7 +7,8 @@ nav_order: 6
 {: .no_toc }
 
 The **Wireless 3DS** plugin gets a save straight from the 3DS and sends the new one back over Wi-Fi,
-without taking out the SD card. It is on by default; you can turn it off on the **Plugins** page.
+without taking out the SD card. It is on by default; you can turn it off on the **Plugins** page. On
+[Android](android.md), it is the **3DS** page of the menu.
 
 1. TOC
 {:toc}
