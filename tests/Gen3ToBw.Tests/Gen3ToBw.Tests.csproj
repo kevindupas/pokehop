@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Gen3ToBw.Core\Gen3ToBw.Core.csproj" />
     <ProjectReference Include="..\..\src\Gen3ToBw.Cli\Gen3ToBw.Cli.csproj" />
+    <ProjectReference Include="..\..\src\PokeHop.Mobile\PokeHop.Mobile.csproj" />
   </ItemGroup>
 
 </Project>

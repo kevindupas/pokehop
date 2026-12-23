@@ -5,6 +5,9 @@ saves/
 out/
 backups/
 
+# Android signing key
+*.keystore
+
 # .NET
 bin/
 obj/

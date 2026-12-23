@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <!-- Android 10: scoped storage behaves the same from there on. -->
+    <SupportedOSPlatformVersion>29</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PokeHop.Droid</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationId>dev.kevindupas.pokehop</ApplicationId>
+    <!-- scripts/build-android.sh gives the version of the desktop app (tauri.conf.json). -->
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.0.0</ApplicationDisplayVersion>
+    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <!-- The documents are serialised by reflection (Report.Json). -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <WebDist>$(MSBuildThisFileDirectory)..\..\app\dist\</WebDist>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PokeHop.Mobile\PokeHop.Mobile.csproj" />
+    <PackageReference Include="Xamarin.AndroidX.WebKit" Version="1.18.0" />
+    <!-- Never trimmed: they rely on reflection, and what is missing fails without an error. -->
+    <TrimmerRootAssembly Include="Gen3ToBw.Core" RootMode="All" />
+    <TrimmerRootAssembly Include="PokeHop.Mobile" RootMode="All" />
+    <TrimmerRootAssembly Include="PKHeX.Core" RootMode="All" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The interface, built by scripts/build-android.sh. -->
+    <AndroidAsset Include="$(WebDist)**\*" Link="Assets\www\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <Target Name="CheckWebDist" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(WebDist)index.html')" Text="The interface is not built: run scripts/build-android.sh." />
+  </Target>
+
+</Project>
