@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, errorMessage } from '../api'
 import type { JournalInfo } from '../bindings/JournalInfo'
 import { useT } from '../i18n'
+import { isAndroid } from '../platform'
 import { Alert, Button } from './ui'
 
 /**
@@ -41,7 +42,7 @@ export function JournalSettings({ onCleared }: { onCleared: () => void }) {
             ? t.settings.journalEmpty
             : t.settings.journalCount(info.count)}
       </p>
-      {info && <p className="mt-1 truncate font-mono text-[11px] text-ink-300">{info.path}</p>}
+      {info && !isAndroid && <p className="mt-1 truncate font-mono text-[11px] text-ink-300">{info.path}</p>}
       {err != null && (
         <div className="mt-3">
           <Alert tone="bad">{errorMessage(err, t)}</Alert>

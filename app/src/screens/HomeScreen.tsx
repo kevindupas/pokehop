@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Console3ds, GameCart } from '../components/Cartridges'
 import { Icon, type IconName } from '../components/Icon'
+import { ROUTE_ART, RouteArt, type Art } from '../components/RouteArt'
 import { useT } from '../i18n'
 
 /** Home: the official route (two cards) and the shortcut, each card explained in one sentence and three steps. */
@@ -29,8 +29,7 @@ export function HomeScreen({
               start={t.start}
               onStart={onGen3}
               icon="swap"
-              from={['S', 'R', 'E']}
-              to={<GameCart game="W" />}
+              art={ROUTE_ART.gen3}
               after={t.gen3After}
               afterLabel={t.afterLabel}
             />
@@ -42,13 +41,7 @@ export function HomeScreen({
               start={t.start}
               onStart={onVc}
               icon="gameboy"
-              from={['RD', 'C', 'GD']}
-              gb
-              to={
-                <g transform="scale(0.82)">
-                  <Console3ds />
-                </g>
-              }
+              art={ROUTE_ART.vc}
               after={t.vcAfter}
               afterLabel={t.afterLabel}
             />
@@ -62,20 +55,7 @@ export function HomeScreen({
               start={t.start}
               onStart={onAdv}
               icon="globe"
-              from={['RD', 'E', 'Pt']}
-              spread={50}
-              fanEdge={82.5}
-              toHalf={54}
-              to={
-                <>
-                  <g transform="translate(-16 2) rotate(-8)">
-                    <GameCart game="SN" />
-                  </g>
-                  <g transform="translate(16 2) rotate(8)">
-                    <GameCart game="MN" />
-                  </g>
-                </>
-              }
+              art={ROUTE_ART.adv}
               after={t.advAfter}
               afterLabel={t.afterLabel}
               badge={t.advBadge}
@@ -118,11 +98,6 @@ function Group({
   )
 }
 
-/** Drawing layout (SVG units): fan centre, arrival centre, and the space around the arrow. */
-const FAN_X = 90
-const TO_X = 350
-const GAP = 16
-
 function Choice({
   title,
   games,
@@ -131,13 +106,8 @@ function Choice({
   start,
   onStart,
   icon,
-  from,
-  to,
+  art,
   badge,
-  gb = false,
-  spread = 34,
-  fanEdge,
-  toHalf = 37,
   after,
   afterLabel,
 }: {
@@ -149,28 +119,13 @@ function Choice({
   onStart: () => void
   /** Same icon as this page in the rail, as a reminder. */
   icon: IconName
-  /** Cartridges the Pokémon leave from (fanned out). */
-  from: string[]
-  /** Drawing of where they arrive. */
-  to: ReactNode
-  /** The fan holds Game Boy carts, narrower than the GBA ones. */
-  gb?: boolean
-  /** Distance between two cartridges of the fan (wider when they are of different kinds). */
-  spread?: number
-  /** Right edge of the fan, from its centre, when it isn't the usual one (GBA or Game Boy carts, usual spread). */
-  fanEdge?: number
-  /** Half the width of the arrival drawing, once on the page: the arrow stops GAP before it. */
-  toHalf?: number
+  art: Art
   /** Small label next to the title. */
   badge?: string
   /** What comes after PokeHop, on the official route. */
   after?: string
   afterLabel?: string
 }) {
-  // Right edge of the fan: Game Boy carts are narrower than GBA ones.
-  const fanRight = FAN_X + (fanEdge ?? (gb ? 69 : 88))
-  const arrowStart = fanRight + GAP
-  const arrowTip = TO_X - toHalf - GAP
   return (
     <button
       type="button"
@@ -178,42 +133,7 @@ function Choice({
       className="group flex flex-col rounded-2xl border border-ink-700 bg-ink-900 text-left transition hover:border-accent/70 hover:bg-ink-850"
     >
       <div className="flex items-center justify-center border-b border-ink-700 px-4 py-6 @5xl:py-8">
-        <svg
-          viewBox="-18 0 425 150"
-          className="h-auto w-full max-w-[425px] overflow-visible"
-          aria-hidden="true"
-        >
-          <g transform={`translate(${FAN_X} 78) scale(0.8)`}>
-            {from.map((game, i) => {
-              const side = i - (from.length - 1) / 2
-              return (
-                <g
-                  key={game}
-                  transform={`translate(${side * spread} ${Math.abs(side) * 8}) rotate(${side * 9})`}
-                >
-                  <GameCart game={game} />
-                </g>
-              )
-            })}
-          </g>
-          {/* Dotted arrow, centred in the gap between the fan and the arrival. */}
-          <path
-            d={`M${arrowStart} 78H${arrowTip - 10}`}
-            stroke="var(--color-accent)"
-            strokeWidth="4"
-            strokeDasharray="2 10"
-            strokeLinecap="round"
-          />
-          <path
-            d={`M${arrowTip - 9} 70l9 8-9 8`}
-            fill="none"
-            stroke="var(--color-accent)"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <g transform={`translate(${TO_X} 78) scale(0.8)`}>{to}</g>
-        </svg>
+        <RouteArt {...art} />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5 @5xl:p-6">
         <div>

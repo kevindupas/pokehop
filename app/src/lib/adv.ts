@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { api } from '../api'
 import type { SmReportDocument } from '../bindings/SmReportDocument'
 import { getLang, getT, type Lang } from '../i18n'
+import { keepCopies } from './copies'
 
 /** State of the advanced transfer page, kept by App so that it survives a page change. */
 export type AdvState = {
@@ -21,6 +22,8 @@ export type AdvState = {
   setStep: (step: 'saves' | 'check') => void
   setFrom: (path: string | null) => void
   setTo: (path: string | null) => void
+  /** Both at once: a single simulation. */
+  setPair: (from: string, to: string) => void
   /** Simulation again (after a language change, or to refresh). */
   recheck: () => Promise<void>
   /** Writes a new arrival save; the two saves given are never changed. */
@@ -70,6 +73,15 @@ export function useAdv(notify: (message: string, ok?: boolean) => void): AdvStat
     [plan, from],
   )
 
+  const setPair = useCallback(
+    (f: string, t: string) => {
+      setFromPath(f)
+      setToPath(t)
+      void plan(f, t)
+    },
+    [plan],
+  )
+
   const recheck = useCallback(() => plan(from, to, false), [plan, from, to])
 
   const write = useCallback(async () => {
@@ -81,7 +93,10 @@ export function useAdv(notify: (message: string, ok?: boolean) => void): AdvStat
       const d = await api.applySm(from, to, lang)
       setDoc(d)
       setDocLang(lang)
-      if (d.apply?.verified) notify(getT().adv.doneToast(d.apply.written, d.target.gameName))
+      if (d.apply?.verified) {
+        notify(getT().adv.doneToast(d.apply.written, d.target.gameName))
+        void keepCopies(d.apply.outputPath, d.backupDir, notify)
+      }
       return d
     } catch (e) {
       setError(e)
@@ -91,5 +106,5 @@ export function useAdv(notify: (message: string, ok?: boolean) => void): AdvStat
     }
   }, [from, to, notify])
 
-  return { from, to, doc, docLang, error, busy, step, setStep, setFrom, setTo, recheck, write }
+  return { from, to, doc, docLang, error, busy, step, setStep, setFrom, setTo, setPair, recheck, write }
 }

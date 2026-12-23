@@ -1,0 +1,313 @@
+/* The upper screen of a console with two: to look at from a little further, nothing to press. */
+.up {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 26px;
+  background: radial-gradient(120% 90% at 50% 0%, #0a0e17cc, var(--color-ink-950) 75%), var(--game);
+  color: var(--hh-ink);
+}
+.up:has(> svg) {
+  align-items: center;
+  justify-content: center;
+}
+.up-head {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--color-ink-200);
+}
+.up-head h1 {
+  min-width: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.up-head span {
+  flex: none;
+  font-size: 18px;
+}
+.up-head b {
+  color: var(--hh-accent);
+  font-size: 32px;
+  line-height: 1;
+}
+
+/* ---- A Pokémon ---- */
+.up-mon {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 26px;
+}
+.up-hero {
+  display: grid;
+  min-height: 0;
+  place-items: center;
+  border-radius: 20px;
+  background: linear-gradient(#131b2bad, #131b2bad), var(--type, var(--game));
+}
+.up-hero .hh-stage {
+  width: 210px;
+  height: 210px;
+}
+.up-card {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+}
+.up-card h2 {
+  flex: none;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.up-card > p:not(.hh-note) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--color-ink-200);
+  font-size: 18px;
+}
+.up-card .hh-moves li,
+.up-card .hh-note {
+  font-size: 16px;
+}
+.up-card .hh-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 26px;
+}
+.up-card .hh-facts > div {
+  min-width: 0;
+  font-size: 15px;
+}
+.up-card .hh-facts dd {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Every box ---- */
+.up-strip {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+.up-strip > span {
+  min-width: 0;
+  max-width: 78px;
+  flex: 1;
+  opacity: 0.6;
+}
+.up-strip > [data-active] {
+  opacity: 1;
+}
+.up-strip .hh-dots {
+  gap: 1px;
+  padding: 4px;
+  border-radius: 6px;
+  background: var(--color-ink-850);
+}
+.up-strip .hh-dots i:not([data-state]) {
+  background: var(--color-ink-700);
+}
+.up-strip [data-active] .hh-dots {
+  box-shadow: 0 0 0 2px var(--hh-accent);
+}
+.up-strip .hh-dots i {
+  height: 5px;
+}
+.up-strip small {
+  display: block;
+  height: 18px;
+  margin-top: 5px;
+  overflow: visible;
+  color: var(--hh-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.up-strip > [data-active]:last-child small {
+  direction: rtl;
+}
+
+/* ---- From a game to another ---- */
+.up-trip {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 16px;
+}
+.up-trip > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+.up-trip > div > svg {
+  color: var(--hh-accent);
+}
+.up-end {
+  text-align: center;
+}
+.up-end h2 {
+  margin-top: 8px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.up-end p {
+  margin-top: 4px;
+  color: var(--color-ink-200);
+  font-size: 18px;
+}
+.up-carts {
+  display: flex;
+  justify-content: center;
+}
+.up-carts svg {
+  height: 170px;
+}
+.up-carts:not([data-n='1']) svg {
+  height: 130px;
+  margin-inline: -28px;
+}
+.up-unknown {
+  display: grid;
+  width: 140px;
+  height: 140px;
+  margin: auto;
+  place-items: center;
+  border: 3px dashed var(--color-ink-500);
+  border-radius: 24px;
+  color: var(--hh-soft);
+  font-size: 60px;
+  font-weight: 700;
+}
+.up-trip dl {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+.up-trip dl > div {
+  min-width: 120px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--color-ink-900);
+  text-align: center;
+}
+.up-trip dd {
+  font-size: 23px;
+  font-weight: 700;
+}
+.up-trip dt {
+  color: var(--hh-soft);
+  font-size: 14px;
+}
+
+/* ---- A drawing or a few words ---- */
+.up-words {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font-size: 19px;
+  text-align: center;
+}
+.up-words > div:not(.up-art, .up-crowd) {
+  max-width: 640px;
+}
+.up-words h2 {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.up-words p {
+  margin-top: 8px;
+  color: var(--color-ink-200);
+  line-height: 1.4;
+}
+.up-words .hh-facts,
+.up-words .hh-steps {
+  margin-top: 16px;
+  text-align: left;
+}
+.up-words .hh-facts > div {
+  min-width: 380px;
+  font-size: 19px;
+}
+.up-words .hh-steps li {
+  font-size: 18px;
+}
+.up-words[data-side] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  text-align: left;
+}
+.up-art {
+  display: grid;
+  width: 100%;
+  place-items: center;
+}
+.up-words[data-side] .up-art {
+  height: 100%;
+  padding: 20px;
+  border-radius: 22px;
+  background: var(--color-ink-900);
+}
+.up-icon {
+  display: grid;
+  width: 92px;
+  height: 92px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--hh-fill);
+  color: var(--hh-accent);
+}
+.up-icon[data-done] {
+  background: #1d4539;
+  color: var(--color-ok);
+}
+.up-typed {
+  color: var(--hh-accent) !important;
+  font-size: 40px;
+  font-weight: 700;
+}
+.up-crowd {
+  display: flex;
+  max-height: 170px;
+  flex-wrap: wrap;
+  justify-content: center;
+  overflow: hidden;
+}
+.up-crowd > span {
+  width: 54px;
+  height: 54px;
+}
+
+/* ---- The guide: a picture of the lower screen ---- */
+.up-words[data-picture] {
+  gap: 14px;
+}
+.up-words[data-picture] img {
+  max-height: 350px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--color-ink-600);
+}

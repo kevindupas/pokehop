@@ -1,5 +1,3 @@
-import { getCurrentWebview } from '@tauri-apps/api/webview'
-import { open } from '@tauri-apps/plugin-dialog'
 import { useEffect, useRef, useState } from 'react'
 import { api, errorMessage } from '../api'
 import type { ConsoleOrigin } from '../bindings/ConsoleOrigin'
@@ -15,9 +13,12 @@ import { EggBadge, Sprite } from '../components/Sprite'
 import { TransferShow } from '../components/TransferShow'
 import { Alert, Button, Rich, Spinner } from '../components/ui'
 import { getT, useLang, useT } from '../i18n'
+import { useBack } from '../lib/back'
 import type { AdvState } from '../lib/adv'
+import { genOf, reach } from '../lib/routes'
 import { playSound, unlockSound } from '../lib/sound'
 import { pad3, pad5 } from '../lib/ui'
+import { isAndroid, onDragDrop, open } from '../platform'
 
 const EXTENSIONS = ['sav', 'SAV', 'dat', 'bin', 'main']
 
@@ -115,6 +116,12 @@ export function AdvancedScreen({
           onWrite={() => void write()}
           onSend={plugin3ds && written && doc.target.kind === 'gen7' ? () => setSendOpen(true) : null}
           sent={sent && written && sent.path === written.outputPath ? sent.up : null}
+          onSaveCopy={(p) =>
+            void api.exportSave(p).then(
+              (ok) => ok && notify(getT().mobile.copySaved),
+              (e: unknown) => notify(errorMessage(e, getT()), false),
+            )
+          }
           onReveal={(p) => void api.reveal(p).catch((e: unknown) => notify(errorMessage(e, getT()), false))}
         />
       )}
@@ -189,7 +196,7 @@ function Setup({ adv, onFrom3ds }: { adv: AdvState; onFrom3ds: (() => void) | nu
       }
       return null
     }
-    const un = getCurrentWebview().onDragDropEvent((event) => {
+    return onDragDrop((event) => {
       const p = event.payload
       if (p.type === 'enter' || p.type === 'over') setHover(zoneAt(p.position.x, p.position.y))
       else if (p.type === 'leave') setHover(null)
@@ -201,19 +208,17 @@ function Setup({ adv, onFrom3ds }: { adv: AdvState; onFrom3ds: (() => void) | nu
         else setTo(p.paths[0])
       }
     })
-    return () => {
-      void un.then((f) => f())
-    }
   }, [setFrom, setTo])
 
   const pick = async (zone: 'from' | 'to') => {
-    const picked = await open({
-      multiple: false,
-      directory: false,
-      filters: [{ name: t.adv.fileFilter, extensions: EXTENSIONS }],
-      title: zone === 'from' ? t.adv.pickFrom : t.adv.pickTo,
-    })
-    if (typeof picked !== 'string') return
+    const [picked] =
+      (await open({
+        multiple: false,
+        directory: false,
+        filters: [{ name: t.adv.fileFilter, extensions: EXTENSIONS }],
+        title: zone === 'from' ? t.adv.pickFrom : t.adv.pickTo,
+      })) ?? []
+    if (!picked) return
     if (zone === 'from') setFrom(picked)
     else setTo(picked)
   }
@@ -225,7 +230,7 @@ function Setup({ adv, onFrom3ds }: { adv: AdvState; onFrom3ds: (() => void) | nu
         <p className="text-[13px] text-ink-300">{t.adv.hint}</p>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-3 @5xl:gap-5">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch gap-3 phone:grid-cols-1 @5xl:gap-5">
         <Zone
           ref={fromRef}
           title={t.adv.fromTitle}
@@ -245,7 +250,7 @@ function Setup({ adv, onFrom3ds }: { adv: AdvState; onFrom3ds: (() => void) | nu
           }
           disabled={adv.busy != null}
         />
-        <div className="flex items-center text-accent">
+        <div className="flex items-center text-accent phone:rotate-90 phone:justify-self-center">
           {adv.busy === 'check' ? <Spinner /> : <Icon name="arrow-right" size={28} strokeWidth={2.4} />}
         </div>
         <Zone
@@ -296,9 +301,6 @@ function Setup({ adv, onFrom3ds }: { adv: AdvState; onFrom3ds: (() => void) | nu
   )
 }
 
-/** Generation of a save from its `kind` (gen1 … gen7); Gen 1 and 2 share one row. */
-const genOf = (kind: string) => Math.max(2, Number(kind.replace('gen', '')) || 0)
-
 /** Rows (where the Pokémon leave) and columns (where they arrive) of the table, with a cartridge each. */
 const ROUTE_FROM = [
   { gen: 2, game: 'RD' },
@@ -309,10 +311,6 @@ const ROUTE_FROM = [
   { gen: 7, game: 'SN' },
 ]
 const ROUTE_TO = ROUTE_FROM.slice(1)
-
-/** Same rule as the CLI (Hop.CanReach): Gen 1/2 → Gen 7 only; from Gen 3 on, any later game or the same one. */
-const reach = (from: number, to: number): 'route' | 'trade' | null =>
-  from <= 2 ? (to === 7 ? 'route' : null) : to > from ? 'route' : to === from ? 'trade' : null
 
 /**
  * What the official route allows, as a table: where the Pokémon leave (rows) and arrive (columns). The row and
@@ -530,6 +528,7 @@ function Board({
   onSend,
   sent,
   onReveal,
+  onSaveCopy,
 }: {
   doc: SmReportDocument
   busy: AdvState['busy']
@@ -540,6 +539,8 @@ function Board({
   onSend: (() => void) | null
   sent: ConsoleUpload | null
   onReveal: (path: string) => void
+  /** Android: copy of the new save, wherever the user wants. */
+  onSaveCopy: (path: string) => void
 }) {
   const t = useT()
   const s = doc.save
@@ -547,11 +548,7 @@ function Board({
   const [view, setView] = useState<View>(1)
   const [focusId, setFocusId] = useState<string | null>(null)
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setFocusId(null)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  useBack(() => setFocusId(null), focusId !== null)
 
   const party = doc.mons.filter((m) => m.source.box == null)
   const boxes = Array.from({ length: s.boxCount }, (_, b) => ({
@@ -575,7 +572,7 @@ function Board({
   const canWrite = !written && doc.summary.missing === 0 && going > 0
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col phone:overflow-y-auto">
       {/* ---- The two saves, and the write ---- */}
       <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-ink-700 px-4 py-2.5">
         <SaveTag
@@ -607,9 +604,9 @@ function Board({
         )}
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[140px_minmax(0,1fr)_280px] gap-3 p-3 @5xl:grid-cols-[170px_minmax(0,1fr)_330px] @6xl:gap-4 @6xl:p-4 @7xl:grid-cols-[190px_minmax(0,1fr)_380px]">
+      <div className="grid min-h-0 flex-1 phone:flex phone:flex-none phone:flex-col grid-cols-[140px_minmax(0,1fr)_280px] gap-3 p-3 @5xl:grid-cols-[170px_minmax(0,1fr)_330px] @6xl:gap-4 @6xl:p-4 @7xl:grid-cols-[190px_minmax(0,1fr)_380px]">
         {/* ---- Left: the boxes of the starting save ---- */}
-        <nav className="flex min-h-0 flex-col gap-1 overflow-y-auto rounded-2xl border border-ink-700 bg-ink-900 p-1.5">
+        <nav className="flex min-h-0 flex-col gap-1 overflow-y-auto phone:shrink-0 phone:flex-row phone:overflow-x-auto rounded-2xl border border-ink-700 bg-ink-900 p-1.5">
           {party.length > 0 && (
             <BoxRow
               name={t.common.party}
@@ -638,7 +635,7 @@ function Board({
             </div>
             <NavButton label={t.pokemon.nextBox} dir="right" onClick={() => step(1)} />
           </header>
-          <div className="box-bg min-h-0 flex-1 p-2 [container-type:size] @6xl:p-3">
+          <div className="box-bg min-h-0 flex-1 p-2 [container-type:size] phone:flex-none phone:[container-type:inline-size] short:overflow-y-auto short:[container-type:inline-size] @6xl:p-3">
             <div
               data-box-grid
               className="mx-auto grid gap-1.5"
@@ -673,7 +670,10 @@ function Board({
               {written ? (
                 <>
                   <Alert tone="ok">
-                    <Rich code="text-accent break-all" text={t.adv.done(written.outputPath)} />
+                    <Rich
+                      code="text-accent break-all"
+                      text={t.adv.done(isAndroid ? fileName(written.outputPath) : written.outputPath)}
+                    />
                   </Alert>
                   {sent && (
                     <Alert tone="ok">
@@ -711,7 +711,12 @@ function Board({
               ))}
               <div className="mt-auto flex items-center gap-2">
                 <p className="flex-1 text-[12px] text-ink-300">{t.adv.safe}</p>
-                {(written?.outputPath ?? doc.backupDir) && (
+                {isAndroid && written && (
+                  <Button className="shrink-0" onClick={() => onSaveCopy(written.outputPath)}>
+                    <Icon name="download" size={16} /> {t.mobile.saveCopy}
+                  </Button>
+                )}
+                {!isAndroid && (written?.outputPath ?? doc.backupDir) && (
                   <Button
                     variant="ghost"
                     className="shrink-0"
@@ -773,6 +778,7 @@ function NavButton({ label, dir, onClick }: { label: string; dir: 'left' | 'righ
   return (
     <button
       type="button"
+      data-pad={dir === 'left' ? 'previous' : 'next'}
       aria-label={label}
       title={label}
       onClick={onClick}

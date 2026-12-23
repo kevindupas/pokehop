@@ -1,3 +1,5 @@
+import { useBack } from '../lib/back'
+import { isAndroid } from '../platform'
 import { useEffect, useRef, useState, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -57,12 +59,7 @@ export function DocsScreen() {
   }, [pageId, jump])
 
   // Escape closes the zoomed screenshot.
-  useEffect(() => {
-    if (!zoom) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setZoom(null)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [zoom])
+  useBack(() => setZoom(null), zoom !== null)
 
   const heading = (Tag: 'h2' | 'h3', className: string) =>
     function DocHeading({ node, children, ...props }: { node?: unknown } & HTMLAttributes<HTMLElement>) {
@@ -116,6 +113,12 @@ export function DocsScreen() {
             {children}
           </button>
         )
+      if (isAndroid)
+        return (
+          <a href={href} className="text-accent underline decoration-accent/40 underline-offset-2">
+            {children}
+          </a>
+        )
       // Links out of the app are shown, not opened: the app opens no web page.
       return (
         <span className="text-ink-100" title={href}>
@@ -141,9 +144,9 @@ export function DocsScreen() {
   }
 
   return (
-    <div className="flex h-full min-h-0">
+    <div className="flex h-full min-h-0 phone:flex-col">
       {/* Menu and search */}
-      <aside className="flex w-[250px] shrink-0 flex-col border-r border-ink-700">
+      <aside className="flex w-[250px] shrink-0 flex-col border-r border-ink-700 phone:max-h-[32%] phone:w-full phone:border-r-0 phone:border-b">
         <div className="relative p-3">
           <input
             type="search"
@@ -247,6 +250,7 @@ export function DocsScreen() {
       {zoom && (
         <button
           type="button"
+          data-layer
           onClick={() => setZoom(null)}
           aria-label={t.closeZoom}
           className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-black/80 p-8 backdrop-blur-sm"

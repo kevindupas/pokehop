@@ -1,17 +1,30 @@
 import { useSyncExternalStore } from 'react'
 import de from './de'
-import en, { type Dict } from './en'
+import en, { type Dict as BaseDict } from './en'
 import es from './es'
 import fr from './fr'
 import it from './it'
 import ja from './ja'
 import { LANGS, localeOf, type Lang } from './lang'
+import { forAndroid, MOBILE, type MobileDict } from './mobile'
+import { isAndroid } from '../platform'
 
-export type { Dict } from './en'
+export type Dict = BaseDict & { mobile: MobileDict }
 export { LANG_NAMES, LANGS, type Lang } from './lang'
 
 /** One dictionary per language. `en` is the source of truth: a key missing elsewhere fails `tsc`. */
-const DICTS: Record<Lang, Dict> = { en, fr, es, de, it, ja }
+const texts = (lang: Lang, d: BaseDict): Dict => ({
+  ...(isAndroid ? forAndroid(d, MOBILE[lang]) : d),
+  mobile: MOBILE[lang],
+})
+const DICTS: Record<Lang, Dict> = {
+  en: texts('en', en),
+  fr: texts('fr', fr),
+  es: texts('es', es),
+  de: texts('de', de),
+  it: texts('it', it),
+  ja: texts('ja', ja),
+}
 
 const KEY = 'gen3-to-bw.lang'
 
@@ -64,6 +77,9 @@ export const formatNumber = (n: number) => n.toLocaleString(localeOf(current))
 
 export const formatTime = (d: Date) =>
   d.toLocaleTimeString(localeOf(current), { hour: '2-digit', minute: '2-digit' })
+
+export const formatDate = (d: Date) =>
+  d.toLocaleDateString(localeOf(current), { day: 'numeric', month: 'short' })
 
 export const formatDateTime = (d: Date) =>
   d.toLocaleString(localeOf(current), {

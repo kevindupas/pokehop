@@ -1,5 +1,3 @@
-import { getCurrentWebview } from '@tauri-apps/api/webview'
-import { open } from '@tauri-apps/plugin-dialog'
 import { useEffect, useRef, useState } from 'react'
 import { api, errorMessage } from '../api'
 import type { ConsoleOrigin } from '../bindings/ConsoleOrigin'
@@ -15,9 +13,11 @@ import { EggBadge, Sprite } from '../components/Sprite'
 import { TransferShow } from '../components/TransferShow'
 import { Alert, Button, Rich, Spinner } from '../components/ui'
 import { getT, useLang, useT } from '../i18n'
+import { useBack } from '../lib/back'
 import { playSound, unlockSound } from '../lib/sound'
 import { pad3, pad5 } from '../lib/ui'
 import type { VcState } from '../lib/vc'
+import { isAndroid, onDragDrop, open } from '../platform'
 
 const EXTENSIONS = ['sav', 'SAV', 'dat']
 
@@ -50,7 +50,7 @@ export function VcScreen({
 
   // Drag and drop from the Finder: one save at a time (the first file).
   useEffect(() => {
-    const un = getCurrentWebview().onDragDropEvent((event) => {
+    return onDragDrop((event) => {
       const p = event.payload
       if (p.type === 'enter' || p.type === 'over') setHover(true)
       else if (p.type === 'leave') setHover(false)
@@ -59,9 +59,6 @@ export function VcScreen({
         if (p.paths.length > 0) void check(p.paths[0])
       }
     })
-    return () => {
-      void un.then((f) => f())
-    }
   }, [check])
 
   // Language changed: the texts of the check follow (species, natures, reasons).
@@ -75,13 +72,15 @@ export function VcScreen({
   }, [path, doc, busy, docLang, lang, check])
 
   const pick = async () => {
-    const picked = await open({
-      multiple: false,
-      directory: false,
-      filters: [{ name: t.vc.fileFilter, extensions: EXTENSIONS }],
-      title: t.vc.title,
-    })
-    if (typeof picked === 'string') void check(picked)
+    const [picked] =
+      (await open({
+        multiple: false,
+        directory: false,
+        filters: [{ name: t.vc.fileFilter, extensions: EXTENSIONS }],
+        title: t.vc.title,
+        kinds: ['gen1', 'gen2'],
+      })) ?? []
+    if (picked) void check(picked)
   }
 
   // Sending: the animation runs during the upload; its arrival waits for the read-back.
@@ -261,11 +260,7 @@ function Board({
   const [focusId, setFocusId] = useState<string | null>(null)
 
   // Escape closes the details.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setFocusId(null)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  useBack(() => setFocusId(null), focusId !== null)
 
   const party = doc.mons.filter((m) => m.source.box == null)
   const boxes = Array.from({ length: s.boxCount }, (_, b) => ({
@@ -284,7 +279,7 @@ function Board({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col phone:overflow-y-auto">
       {/* ---- The save, and what to do with it ---- */}
       <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-ink-700 px-4 py-2.5">
         <GameEmblem game={s.game} size={36} />
@@ -316,9 +311,9 @@ function Board({
         )}
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[140px_minmax(0,1fr)_280px] gap-3 p-3 @5xl:grid-cols-[170px_minmax(0,1fr)_330px] @6xl:gap-4 @6xl:p-4 @7xl:grid-cols-[190px_minmax(0,1fr)_380px]">
+      <div className="grid min-h-0 flex-1 phone:flex phone:flex-none phone:flex-col grid-cols-[140px_minmax(0,1fr)_280px] gap-3 p-3 @5xl:grid-cols-[170px_minmax(0,1fr)_330px] @6xl:gap-4 @6xl:p-4 @7xl:grid-cols-[190px_minmax(0,1fr)_380px]">
         {/* ---- Left: the boxes ---- */}
-        <nav className="flex min-h-0 flex-col gap-1 overflow-y-auto rounded-2xl border border-ink-700 bg-ink-900 p-1.5">
+        <nav className="flex min-h-0 flex-col gap-1 overflow-y-auto phone:shrink-0 phone:flex-row phone:overflow-x-auto rounded-2xl border border-ink-700 bg-ink-900 p-1.5">
           {party.length > 0 && (
             <BoxRow
               name={t.common.party}
@@ -356,7 +351,7 @@ function Board({
             {view === 1 ? (shown.length === 0 ? t.vc.box1Empty : t.vc.box1) : t.vc.othersHint}
           </div>
           {/* Square cells: the grid follows the space available in width AND height. */}
-          <div className="box-bg min-h-0 flex-1 p-2 [container-type:size] @6xl:p-3">
+          <div className="box-bg min-h-0 flex-1 p-2 [container-type:size] phone:flex-none phone:[container-type:inline-size] short:overflow-y-auto short:[container-type:inline-size] @6xl:p-3">
             <div
               className="mx-auto grid grid-cols-5 gap-1.5"
               style={{ width: 'min(100cqw, calc(100cqh * 1.2))' }}
@@ -416,7 +411,7 @@ function Board({
               ))}
               <div className="mt-auto flex items-center gap-2">
                 <p className="flex-1 text-[12px] text-ink-300">{t.vc.readOnly}</p>
-                {doc.backupDir && (
+                {doc.backupDir && !isAndroid && (
                   <Button variant="ghost" className="shrink-0" onClick={() => onReveal(doc.backupDir!)}>
                     <Icon name="folder" size={16} /> {t.common.showInFinder}
                   </Button>
@@ -446,6 +441,7 @@ function NavButton({ label, dir, onClick }: { label: string; dir: 'left' | 'righ
   return (
     <button
       type="button"
+      data-pad={dir === 'left' ? 'previous' : 'next'}
       aria-label={label}
       title={label}
       onClick={onClick}

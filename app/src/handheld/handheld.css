@@ -1,0 +1,2066 @@
+/*
+ * Interface of the Android app, for a screen on its side. Same colours and pictures as the desktop app (index.css);
+ * the layout is its own: one thing at a time, large targets, and two screens on the consoles that have them.
+ * No color-mix(): the web engine of these consoles can be older (Chrome 109). A veil over the colour does the same.
+ */
+[data-platform='android'] {
+  color-scheme: dark;
+  --game: #4fc3f7;
+  --hh-accent: var(--color-accent);
+  --hh-on: var(--color-ink-950);
+  --hh-ink: var(--color-ink-100);
+  --hh-bg: var(--color-ink-950);
+  --hh-panel: var(--color-ink-900);
+  --hh-raised: var(--color-ink-800);
+  --hh-soft: var(--color-ink-300);
+  --hh-edge: var(--color-ink-700);
+  --hh-fill: #21435c;
+  /* Room of the camera (MainActivity.cs): the page goes under it, not what is to be read or pressed. */
+  --safe-l: 0px;
+  --safe-r: 0px;
+}
+[data-platform='android'] body {
+  background: var(--hh-bg);
+  touch-action: manipulation;
+}
+[data-gamepad] :focus {
+  outline-color: var(--hh-ink);
+}
+
+/* ---- Page ---- */
+.hh-app {
+  position: fixed;
+  inset: 0;
+  background: var(--hh-bg);
+}
+.hh-frame {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+.hh-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+  min-height: 62px;
+  padding: 9px calc(24px + var(--safe-r)) 9px calc(20px + var(--safe-l));
+}
+.hh-title {
+  display: flex;
+  min-width: 0;
+  flex: 0 1 auto;
+  flex-direction: column;
+  font: 700 22px/1.15 var(--font-sans);
+}
+.hh-back {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  margin-left: -6px;
+  place-items: center;
+  border-radius: 10px;
+}
+.hh-back:active {
+  background: var(--hh-raised);
+}
+.hh-busy {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-ink-200);
+  font-size: 14px;
+}
+/* What the page puts in the middle of the bar: the name of the box. */
+.hh-middle {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 260px;
+  justify-content: center;
+}
+.hh-middle > * {
+  width: 100%;
+  max-width: 380px;
+}
+.hh-main {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: 0 var(--safe-r) 0 var(--safe-l);
+}
+.hh-bar {
+  display: none;
+  flex: none;
+  align-items: center;
+  padding: 0 calc(20px + var(--safe-r)) 8px calc(20px + var(--safe-l));
+}
+.hh-hints {
+  gap: 18px;
+  color: var(--hh-soft);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* ---- Buttons ---- */
+.hh-btn {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-radius: 9px;
+  background: var(--hh-raised);
+  box-shadow: inset 0 0 0 2px var(--hh-edge);
+  color: var(--hh-ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  transition: transform 0.1s ease-out;
+}
+.hh-btn[data-tone='main'],
+.hh-btn[data-tone='warn'] {
+  box-shadow: none;
+}
+.hh-btn[data-tone='main'] {
+  background: var(--hh-accent);
+  color: var(--hh-on);
+}
+.hh-btn[data-tone='warn'] {
+  background: #f59a23;
+  color: #2b1600;
+}
+.hh-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+.hh-btn:disabled {
+  opacity: 0.42;
+}
+.hh-btn-icon {
+  flex: none;
+}
+.hh-key {
+  display: none;
+  min-width: 22px;
+  height: 22px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: #ffffff24;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+[data-gamepad] .hh-key,
+[data-dual] .hh-key {
+  display: inline-flex;
+}
+[data-gamepad] .hh-bar {
+  display: flex;
+}
+.hh-count {
+  display: flex;
+  flex: none;
+  margin-right: 6px;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--hh-soft);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.hh-count b {
+  color: var(--hh-accent);
+  font: 700 25px/1 var(--font-sans);
+}
+
+/* ---- Name plate ---- */
+.hh-plate {
+  min-width: 0;
+  max-width: 100%;
+  font: 700 23px/1.15 var(--font-sans);
+}
+
+/* ---- Boxes ---- */
+.hh-pc {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  gap: 14px;
+  padding: 12px 20px 14px;
+}
+.hh-pc-box {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+.hh-boxbar {
+  display: flex;
+  height: 42px;
+  align-items: stretch;
+  border-radius: 12px;
+  background: var(--hh-panel);
+  box-shadow: inset 0 0 0 1px var(--hh-edge);
+}
+.hh-boxbar > button {
+  display: grid;
+  width: 48px;
+  place-items: center;
+}
+.hh-boxbar > button:disabled:not(.hh-boxname) {
+  opacity: 0.25;
+}
+.hh-boxbar > button:active svg {
+  transform: scale(0.82);
+}
+.hh-boxbar > .hh-boxname {
+  display: flex;
+  width: auto;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: 700 19px/1 var(--font-sans);
+}
+.hh-boxname small {
+  color: var(--hh-soft);
+  font-size: 17.5px;
+}
+.hh-boxes {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  /* Not `hidden`: following the gamepad cursor would scroll it, between two boxes. */
+  overflow: clip;
+  border-radius: 14px;
+  touch-action: none;
+}
+.hh-track {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.hh-box {
+  position: absolute;
+  top: 0;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  gap: 5px;
+}
+.hh-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 9px;
+  background: var(--color-ink-900);
+  outline: none !important;
+  transition: background-color 0.16s;
+}
+.hh-cell[data-state] {
+  background: var(--hh-raised);
+}
+/* The biggest pictures (Gen 1 and 2: four rows only) stay inside. */
+[data-cols='5'] .hh-mon {
+  inset: -6%;
+}
+/* It leaves: lit. */
+.hh-cell[data-state='in'] {
+  background: var(--hh-fill);
+}
+.hh-mon {
+  /* The pictures have wide empty margins: they go over the edges of the cell. */
+  position: absolute;
+  inset: -22%;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 0.16s ease-out,
+    opacity 0.16s;
+}
+.hh-cell:active .hh-mon {
+  transform: scale(0.9);
+}
+.hh-cell[aria-current] {
+  box-shadow: inset 0 0 0 3px var(--hh-accent);
+}
+.hh-cell[aria-current] .hh-mon {
+  animation: hh-hop 0.56s steps(1) infinite;
+}
+/* Two frames, as in the PC of the games. */
+@keyframes hh-hop {
+  0% {
+    transform: scale(1.1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.1);
+  }
+}
+.hh-tick {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--hh-accent);
+  color: var(--hh-on);
+}
+.hh-cell[data-state='out'] .hh-mon,
+.hh-cell[data-state='old'] .hh-mon {
+  opacity: 0.5;
+}
+.hh-cell[data-state='no'] .hh-mon {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+.hh-cell[data-faded] {
+  opacity: 0.16;
+}
+.hh-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--color-warn);
+  color: var(--hh-on);
+}
+[data-state='no'] .hh-badge {
+  background: var(--color-ink-500);
+  color: var(--color-ink-100);
+}
+.hh-star {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 13px;
+  height: 13px;
+  filter: drop-shadow(0 0 1px #7a5a00);
+}
+.hh-egg {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+}
+.hh-number {
+  color: var(--hh-ink);
+  font: 700 16px/1 var(--font-sans);
+  animation: hh-late 0.5s step-end;
+}
+@keyframes hh-late {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- Small boxes ---- */
+.hh-minis {
+  display: grid;
+  gap: 8px;
+}
+.hh-minis {
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+}
+.hh-mini {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 6px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--hh-panel);
+  font-size: 13px;
+  text-align: left;
+}
+.hh-mini:active {
+  transform: scale(0.97);
+}
+.hh-mini[aria-current] {
+  box-shadow: 0 0 0 2px var(--hh-accent);
+}
+.hh-dots {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 2px;
+}
+.hh-dots i {
+  height: 6px;
+  border-radius: 1px;
+  background: var(--color-ink-800);
+}
+.hh-dots i[data-state='in'] {
+  background: var(--hh-accent);
+}
+.hh-dots i[data-state='out'],
+.hh-dots i[data-state='old'] {
+  background: var(--color-ink-500);
+}
+.hh-dots i[data-state='fix'] {
+  background: var(--color-warn);
+}
+.hh-dots i[data-state='no'] {
+  background: var(--color-bad);
+}
+.hh-mini-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hh-mini-count {
+  color: var(--hh-soft);
+}
+
+/* ---- Card of a Pokémon ---- */
+.hh-inspect {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+/* The Pokémon, on the colour of its first type; a game, on its own. */
+.hh-hero {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 10px;
+  background: linear-gradient(#131b2ba8, #131b2ba8), var(--type, var(--game));
+}
+.hh-hero-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.hh-level {
+  color: var(--color-ink-200);
+  font-size: 15px;
+  line-height: 1;
+}
+.hh-stage {
+  display: flex;
+  width: 104px;
+  height: 104px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+.hh-stage[data-ground] {
+  position: relative;
+}
+/* The ground it stands on in a battle. */
+.hh-stage[data-ground]::before {
+  position: absolute;
+  right: 0;
+  bottom: 4%;
+  left: 0;
+  height: 30%;
+  border: 2px solid var(--type);
+  border-radius: 50%;
+  background:
+    linear-gradient(#131b2b61, #131b2b61) border-box,
+    var(--type);
+  content: '';
+}
+.hh-stage[data-ground] > * {
+  position: relative;
+}
+.hh-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.hh-types i {
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: linear-gradient(#0000001f, #0000001f), var(--type);
+  color: #fff;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 1px #00000080;
+}
+.hh-status {
+  display: inline-flex;
+  min-height: 26px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 13px;
+  background: #0a0e17b3;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.hh-details {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+.hh-note {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #302d22;
+  color: #fcd98a;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.hh-moves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.hh-moves li {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 10px;
+  border-left: 5px solid var(--type);
+  border-radius: 6px;
+  background: linear-gradient(#131b2bcc, #131b2bcc), var(--type);
+  font-size: 14px;
+  font-weight: 600;
+}
+/* To forget before leaving. */
+.hh-moves li[data-hot] {
+  box-shadow: inset 0 0 0 2px var(--color-warn);
+}
+.hh-moves li[data-hot] svg {
+  flex: none;
+  color: var(--color-warn);
+}
+.hh-facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--color-ink-700);
+  font-size: 14px;
+}
+.hh-facts [data-long] {
+  justify-content: flex-start;
+}
+.hh-facts [data-long] dd {
+  font-weight: 400;
+  text-align: left;
+}
+.hh-facts dt {
+  flex: none;
+  color: var(--hh-soft);
+}
+.hh-facts dd {
+  min-width: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.hh-text {
+  color: var(--color-ink-200);
+  line-height: 1.4;
+}
+.hh-inspect-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+.hh-inspect-actions {
+  flex-wrap: wrap;
+}
+.hh-inspect-actions .hh-btn {
+  flex: 1 1 auto;
+}
+/* Those of the Pokémon first, those of the page under them. */
+.hh-inspect-actions:has(> :nth-child(3)) > :first-child {
+  flex-basis: 100%;
+}
+.hh-inspect-actions:has(> :nth-child(4)) > :nth-child(-n + 2) {
+  flex-basis: 40%;
+}
+.hh-inspect-actions:empty {
+  display: none;
+}
+
+/* ---- Under or beside the box ---- */
+.hh-side {
+  display: none;
+  min-height: 0;
+  padding: 9px;
+  border-radius: 14px;
+  background: var(--hh-panel);
+  box-shadow: inset 0 0 0 2px var(--hh-edge);
+}
+.hh-peek {
+  display: flex;
+  min-height: 118px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--hh-panel);
+}
+.hh-peek > .hh-moves {
+  display: none;
+}
+@media (min-height: 780px) {
+  .hh-peek > .hh-moves {
+    display: grid;
+  }
+}
+.hh-peek > .hh-btn {
+  width: 100%;
+}
+.hh-peek-main {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.hh-peek .hh-stage {
+  width: 84px;
+  height: 84px;
+}
+.hh-peek-name {
+  display: block;
+  overflow: hidden;
+  font: 700 20px/1.15 var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hh-peek-sub {
+  display: block;
+  margin: 2px 0 5px;
+  color: var(--hh-soft);
+  font-size: 14px;
+}
+.hh-peek-empty {
+  color: var(--color-ink-200);
+  text-align: center;
+}
+.hh-trip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.hh-trip-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--hh-ink);
+  font: 700 30px/1 var(--font-sans);
+}
+
+/* ---- Home ---- */
+.hh-home {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 12px 24px 14px;
+}
+.hh-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
+}
+.hh-empty h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+.hh-empty p {
+  max-width: 46ch;
+  color: var(--hh-soft);
+}
+.hh-ask-sub {
+  color: var(--hh-soft);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.hh-cart {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  outline: none !important;
+  text-align: left;
+  transition: transform 0.12s ease-out;
+}
+.hh-cart:active {
+  transform: scale(0.96);
+}
+.hh-face {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  flex: none;
+  grid-template-rows: 100%;
+  place-items: center;
+  border-radius: 14px;
+  background: linear-gradient(#131b2b94, #131b2b94), var(--cart, #9aa5b9);
+}
+.hh-face > .hh-face-mon {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+.hh-face > .hh-face-cart {
+  width: 84%;
+  height: 84%;
+}
+.hh-face > .hh-face-small {
+  position: absolute;
+  right: 5%;
+  bottom: 2%;
+  width: 34%;
+  height: 34%;
+}
+/* ---- Steps, ways to add a game, routes ---- */
+.hh-sheet-title {
+  font-size: 22px !important;
+}
+.hh-steps {
+  display: grid;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.hh-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.hh-steps b {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--hh-raised);
+  color: var(--color-ink-200);
+  font-size: 14px;
+}
+.hh-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+.hh-ways button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--color-ink-850);
+  box-shadow: inset 0 0 0 2px var(--hh-edge);
+  color: var(--hh-soft);
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+}
+.hh-ways button:active {
+  background: var(--hh-raised);
+}
+.hh-ways svg {
+  color: var(--hh-accent);
+}
+.hh-ways b {
+  color: var(--hh-ink);
+  font-size: 18px;
+}
+.hh-where li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-ink-700);
+}
+.hh-where svg {
+  flex: none;
+}
+.hh-where-from {
+  width: 32%;
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.hh-where-to {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hh-where-to i {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px 2px 6px;
+  border-radius: 9px;
+  background: var(--hh-raised);
+  font-size: 13px;
+  font-style: normal;
+}
+
+/* ---- Connecting the 3DS ---- */
+.hh-connect {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  overflow-y: auto;
+  padding: 12px 26px 14px;
+}
+.hh-connect section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.hh-dial {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.hh-dial-screen {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  gap: 3px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--color-ink-850);
+  box-shadow: inset 0 0 0 2px var(--hh-accent);
+  color: var(--hh-ink);
+  font: 700 22px/1 var(--font-sans);
+}
+.hh-dial-screen [data-empty] {
+  opacity: 0.4;
+}
+.hh-dial-screen i {
+  width: 3px;
+  height: 24px;
+  background: var(--hh-accent);
+  animation: hh-blink 1s steps(1) infinite;
+}
+@keyframes hh-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.hh-dial-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr);
+  gap: 6px;
+}
+.hh-dial-keys button {
+  display: grid;
+  min-height: 46px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--hh-panel);
+  box-shadow: inset 0 0 0 2px var(--hh-edge);
+  font: 700 22px/1 var(--font-sans);
+}
+.hh-dial-keys button:active {
+  background: var(--hh-raised);
+}
+.hh-dial-keys button:disabled {
+  opacity: 0.45;
+}
+.hh-dial-keys [data-zero] {
+  grid-column: span 2;
+}
+.hh-dial-keys .hh-dial-go {
+  display: flex;
+  flex-direction: column;
+  grid-column: 4;
+  grid-row: 3 / span 2;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--hh-accent);
+  box-shadow: none;
+  color: var(--hh-on);
+  font: 600 16px/1.1 var(--font-sans);
+}
+.hh-dial-auto {
+  min-height: 34px;
+  align-self: center;
+  padding: 0 12px;
+  color: var(--hh-soft);
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+/* In a dialog: what to do and what was found on the left, the keys on the right, all in sight. */
+@media (orientation: landscape) {
+  .hh-sheet:has(.hh-dial) {
+    max-width: 860px;
+  }
+  div:has(> .hh-dial):not(.hh-connect, .hh-connect *) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 10px 22px;
+  }
+  div:has(> .hh-dial):not(.hh-connect, .hh-connect *) > * {
+    grid-column: 1;
+    margin: 0;
+  }
+  div:has(> .hh-dial):not(.hh-connect, .hh-connect *) > .hh-dial {
+    grid-column: 2;
+    grid-row: 1 / span 12;
+  }
+  [role='dialog'] .hh-dial-keys button {
+    min-height: 38px;
+  }
+  [role='dialog'] .hh-dial-screen {
+    min-height: 42px;
+  }
+}
+
+/* ---- Trip ---- */
+.hh-route {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 14px 24px;
+}
+.hh-route section {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+.hh-picks {
+  display: grid;
+  gap: 8px;
+}
+.hh-pick {
+  display: flex;
+  min-width: 0;
+  min-height: 74px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 14px;
+  background: var(--hh-panel);
+  color: var(--color-ink-200);
+  font-size: 14px;
+  text-align: left;
+  transition: transform 0.1s ease-out;
+}
+.hh-pick b {
+  color: var(--hh-ink);
+  font: 700 20px/1.15 var(--font-sans);
+}
+.hh-pick:active {
+  transform: scale(0.98);
+}
+.hh-pick[aria-pressed='true'] {
+  background: #172a3c;
+  box-shadow: inset 0 0 0 2px var(--hh-accent);
+}
+.hh-check {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  place-items: center;
+  border: 2px solid var(--color-ink-500);
+  border-radius: 13px;
+}
+[aria-pressed='true'] > .hh-check {
+  border-color: var(--hh-accent);
+  background: var(--hh-accent);
+  color: var(--hh-on);
+}
+.hh-arrow {
+  align-self: start;
+  margin-top: 58px;
+  color: var(--hh-soft);
+  transform: rotate(90deg);
+}
+.hh-which {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--hh-panel);
+}
+.hh-which > div,
+.hh-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hh-chip {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  border-radius: 20px;
+  background: var(--hh-raised);
+  font-size: 15px;
+}
+.hh-chip:active {
+  transform: scale(0.96);
+}
+.hh-chip[aria-pressed='true'] {
+  background: var(--hh-accent);
+  color: var(--hh-on);
+  font-weight: 600;
+}
+
+.hh-pick > .hh-face {
+  width: 62px;
+  height: 62px;
+  border-radius: 10px;
+}
+.hh-consoles {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.hh-consoles .hh-picks {
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+}
+/* ---- Panel from the bottom ---- */
+.hh-sheet-layer {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 var(--safe-r) 0 var(--safe-l);
+}
+.hh-shade {
+  position: absolute;
+  inset: 0;
+  background: #000000b3;
+}
+.hh-sheet {
+  position: relative;
+  display: flex;
+  width: 100%;
+  max-width: 640px;
+  max-height: 88%;
+  flex-direction: column;
+  border-radius: 20px 20px 0 0;
+  background: var(--color-ink-900);
+  box-shadow: 0 0 0 1px var(--hh-edge);
+  will-change: transform;
+}
+/* Colour under the panel, when it goes a little past its place. */
+.hh-sheet::after {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 60px;
+  background: inherit;
+  content: '';
+}
+.hh-grip {
+  display: grid;
+  height: 26px;
+  flex: none;
+  place-items: center;
+}
+.hh-grip i {
+  width: 44px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--color-ink-600);
+}
+.hh-sheet-body {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 16px 18px;
+}
+.hh-sheet-foot {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 10px 20px 14px;
+  border-top: 1px solid var(--hh-edge);
+}
+.hh-sheet-foot button {
+  min-height: 44px;
+  border-radius: 11px;
+  font-size: 15px;
+}
+.hh-sheet-body > * {
+  flex: none;
+}
+.hh-menu {
+  display: grid;
+  gap: 6px;
+}
+.hh-menu button {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--hh-raised);
+  font-size: 16px;
+  text-align: left;
+}
+.hh-menu button > svg {
+  flex: none;
+}
+.hh-menu button:active {
+  background: var(--color-ink-600);
+}
+.hh-menu button:disabled {
+  opacity: 0.4;
+}
+.hh-menu [data-tone='warn'] > svg {
+  color: var(--color-warn);
+}
+.hh-menu small,
+.hh-setting small {
+  display: block;
+  color: var(--color-ink-300);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.hh-label {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.hh-search {
+  width: 100%;
+  min-height: 46px;
+  font-size: 16px;
+}
+.hh-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 0;
+}
+.hh-setting + .hh-setting {
+  border-top: 1px solid var(--color-ink-700);
+}
+
+/* ---- Settings and shared pages ---- */
+.hh-settings,
+.hh-plain {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 14px 18px;
+}
+.hh-settings section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hh-version {
+  padding-top: 12px;
+  color: var(--color-ink-300);
+  font-size: 13px;
+}
+[data-platform='android'] :is(.hh-plain, [role='dialog'], .hh-settings) :is(h1, h2, h3) {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.hh-plain {
+  padding: 6px 14px 14px;
+}
+.hh-settings section:last-child > :first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* ---- The trip in pictures (TransferShow): the drawing takes what the texts leave ---- */
+[data-platform='android'] [role='dialog'].z-55 > svg {
+  max-height: calc(100dvh - 250px);
+}
+
+/* ---- Messages: they never stop a press on what is under them ---- */
+.hh-error {
+  position: fixed;
+  z-index: 45;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 8px 12px 14px;
+  border-radius: 12px;
+  background: #b3273a;
+  color: #fff;
+}
+.hh-error span {
+  flex: 1;
+}
+.hh-error button {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  margin: -6px 0;
+  place-items: center;
+}
+/* On the left: the buttons of the pages and of the dialogs are on the right. */
+.hh-toasts {
+  position: fixed;
+  z-index: 60;
+  bottom: 12px;
+  left: calc(18px + var(--safe-l));
+  display: flex;
+  max-width: 58vw;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+/* ---- Lower screen of a console ---- */
+.hh-details,
+.hh-inspect-text > dl,
+.hh-inspect-save > dl {
+  min-height: 0;
+  overflow-y: auto;
+}
+.hh-details {
+  flex: 1;
+}
+.hh-inspect-text > .hh-plate {
+  font: 700 21px/1.2 var(--font-sans, inherit);
+}
+
+/* ---- On its side: the box, and the Pokémon beside it ---- */
+@media (orientation: landscape) {
+  .hh-pc {
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 34vw, 380px);
+  }
+  .hh-under {
+    display: none;
+  }
+  .hh-side {
+    display: block;
+    overflow: hidden;
+  }
+  .hh-side > .hh-inspect {
+    height: 100%;
+  }
+  .hh-side > .hh-inspect-text {
+    padding: 8px;
+  }
+  .hh-route {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    overflow: hidden;
+  }
+  .hh-arrow {
+    transform: none;
+  }
+  .hh-settings {
+    display: grid;
+    align-content: start;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    padding-inline: 24px;
+  }
+  .hh-sheet {
+    max-width: 780px;
+  }
+  .hh-menu {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hh-minis {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+}
+/* Upright: the app is locked on its side, this is only for the tablets where Android refuses the lock. */
+@media (orientation: portrait) {
+  .hh-top {
+    flex-wrap: wrap;
+  }
+  .hh-pc[data-layout='single'] {
+    grid-template-rows: minmax(0, 120vw) minmax(auto, 1fr);
+  }
+}
+@media (max-height: 400px) {
+  .hh-top {
+    min-height: 58px;
+    padding-block: 6px 8px;
+  }
+  .hh-home {
+    gap: 6px;
+    padding-bottom: 8px;
+  }
+  .hh-dial-keys button {
+    min-height: 40px;
+  }
+  .hh-side > .hh-inspect-text > .hh-plate {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+  .hh-stage {
+    width: 88px;
+    height: 88px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hh-cell[aria-current] .hh-mon {
+    animation: none;
+    transform: scale(1.1);
+  }
+  .hh-btn,
+  .hh-mon,
+  .hh-cell,
+  .hh-cart,
+  .hh-pick {
+    transition: none;
+  }
+}
+
+/* ---- Title of a page, with its step ---- */
+.hh-title small {
+  color: var(--hh-accent);
+  font: 600 12px/1.3 var(--font-sans);
+}
+
+/* ---- Menu, on the left ---- */
+.hh-app {
+  display: flex;
+}
+.hh-app > .hh-frame {
+  min-width: 0;
+  flex: 1;
+}
+.hh-nav {
+  display: flex;
+  width: calc(82px + var(--safe-l));
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  overflow-y: auto;
+  padding: 10px 7px 10px calc(7px + var(--safe-l));
+  background: var(--hh-panel);
+  scrollbar-width: none;
+}
+.hh-nav > svg,
+.hh-nav > img {
+  flex: none;
+  margin: 2px 0 8px;
+}
+.hh-nav button {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 13px;
+  color: var(--hh-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.hh-nav button:last-child {
+  margin-top: auto;
+}
+.hh-nav button:active {
+  background: var(--hh-raised);
+}
+.hh-nav [aria-current] {
+  background: var(--hh-raised);
+  color: var(--hh-accent);
+}
+/* The menu already keeps clear of the camera. */
+.hh-nav + .hh-frame {
+  --safe-l: 0px;
+}
+
+/* ---- Home: the three routes ---- */
+.hh-ways-in {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.hh-way {
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--hh-panel);
+  box-shadow: inset 0 0 0 1px var(--hh-edge);
+}
+.hh-way:active {
+  background: var(--color-ink-850);
+}
+.hh-way-art {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  place-items: center;
+  padding: 26px 14px 4px;
+  background: var(--color-ink-850);
+}
+.hh-way-art svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.hh-way-art i {
+  position: absolute;
+  top: 11px;
+  left: 14px;
+  color: var(--hh-soft);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+.hh-way-text {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-height: 84px;
+  padding: 12px 14px 0;
+  color: var(--hh-soft);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.hh-way-text b {
+  color: var(--hh-ink);
+  font-size: 17px;
+  line-height: 1.2;
+}
+.hh-way-go {
+  display: flex;
+  align-self: stretch;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 12px 12px;
+  border-radius: 11px;
+  background: var(--hh-accent);
+  color: var(--hh-on);
+  font-size: 16px;
+  font-weight: 600;
+}
+.hh-home-count {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--hh-soft);
+  font-size: 14px;
+}
+[data-dual] .hh-way[aria-current],
+[data-gamepad] .hh-way[aria-current] {
+  box-shadow: 0 0 0 3px var(--hh-accent);
+}
+
+/* ---- The two ends of a trip ---- */
+.hh-end {
+  min-height: 0;
+}
+.hh-end > header {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--hh-soft);
+  font-size: 13px;
+}
+.hh-end > .hh-picks {
+  align-content: start;
+  overflow-y: auto;
+  padding-bottom: 14px;
+}
+.hh-end-empty {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  border: 2px dashed var(--color-ink-600);
+  border-radius: 16px;
+  color: var(--color-ink-200);
+  font-size: 15px;
+  text-align: center;
+}
+.hh-end-empty svg:first-child {
+  width: min(210px, 70%);
+  min-height: 0;
+  flex: 0 1 auto;
+}
+.hh-end-empty b {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-radius: 11px;
+  background: var(--hh-raised);
+  color: var(--hh-ink);
+  font-weight: 600;
+}
+.hh-end-empty b svg {
+  width: 18px !important;
+  flex: none !important;
+}
+.hh-check[data-many] {
+  border-radius: 8px;
+}
+.hh-goal {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--hh-panel);
+  box-shadow: inset 0 0 0 2px var(--hh-accent);
+  color: var(--hh-soft);
+  font-size: 14px;
+  text-align: center;
+}
+.hh-goal svg {
+  width: 132px;
+  height: 132px;
+}
+.hh-goal b {
+  color: var(--hh-ink);
+  font-size: 19px;
+}
+
+@media (max-height: 400px) {
+  .hh-way-text {
+    min-height: 68px;
+    padding-top: 9px;
+    font-size: 12px;
+  }
+  .hh-way-text b {
+    font-size: 16px;
+  }
+  .hh-way-go {
+    min-height: 40px;
+    margin: 7px 10px 10px;
+  }
+  .hh-nav button {
+    min-height: 50px;
+  }
+}
+
+/* The title gives way, never the buttons. */
+.hh-top .hh-btn {
+  flex: none;
+}
+@media (max-width: 800px) {
+  .hh-title {
+    font-size: 19px;
+  }
+}
+
+/* Written: the result on the left, what to do next on the right. */
+@media (orientation: landscape) {
+  .hh-done > div > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    padding: 14px 24px;
+  }
+  .hh-done > div > div > * {
+    grid-column: 2;
+  }
+  .hh-done > div > div > :first-child {
+    grid-column: 1;
+    grid-row: 1 / span 8;
+    padding: 18px 16px;
+  }
+}
+
+/* ---- Two screens: the interface is on the lower one, nearly square, under the thumbs ---- */
+.hh-actions {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding: 0 14px 12px;
+}
+.hh-actions .hh-btn {
+  min-height: 52px;
+  flex: 1 1 auto;
+  padding: 0 14px;
+  font-size: 17px;
+}
+.hh-actions .hh-btn[data-tone='main'] {
+  flex-grow: 1.6;
+}
+.hh-actions .hh-btn[data-small] {
+  flex: none;
+}
+[data-dual] .hh-btn[data-small] > .truncate {
+  display: none;
+}
+[data-dual] .hh-top {
+  min-height: 58px;
+  padding: 8px 14px;
+}
+[data-dual] .hh-title {
+  font-size: 17.5px;
+}
+[data-dual] .hh-middle > * {
+  max-width: none;
+}
+[data-dual] .hh-boxbar > button:not(.hh-boxname),
+[data-gamepad] .hh-boxbar > button:not(.hh-boxname) {
+  display: flex;
+  width: 66px;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+[data-dual] .hh-pc {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 4px 14px 12px;
+}
+[data-dual] .hh-app {
+  flex-direction: column-reverse;
+}
+[data-dual] .hh-app > .hh-frame {
+  min-height: 0;
+  height: auto;
+}
+[data-dual] .hh-nav {
+  width: 100%;
+  flex-direction: row;
+  padding: 6px 10px;
+}
+[data-dual] .hh-nav > svg,
+[data-dual] .hh-nav > img {
+  display: none;
+}
+[data-dual] .hh-nav button {
+  width: auto;
+  min-height: 50px;
+  flex: 1;
+}
+[data-dual] .hh-nav button:last-child {
+  margin: 0;
+}
+[data-dual] .hh-home {
+  gap: 8px;
+  padding: 4px 14px 10px;
+}
+[data-dual] .hh-ways-in {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 9px;
+}
+[data-dual] .hh-way {
+  flex-direction: row;
+  align-items: stretch;
+}
+[data-dual] .hh-way-art {
+  flex: 0 0 188px;
+  padding: 6px 12px;
+}
+[data-dual] .hh-way-art i {
+  display: none;
+}
+[data-dual] .hh-way-text {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  align-content: center;
+  padding: 6px 8px 6px 16px;
+}
+[data-dual] .hh-way-go {
+  width: 44px;
+  align-self: center;
+  margin: 0 14px 0 0;
+}
+[data-dual] .hh-way-go > span {
+  display: none;
+}
+[data-dual] .hh-route {
+  gap: 6px;
+  padding: 8px 14px;
+}
+[data-dual] .hh-connect {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 14px 12px;
+}
+[data-dual] .hh-connect .hh-dial {
+  min-height: 0;
+  flex: 1;
+}
+[data-dual] .hh-connect .hh-dial-keys {
+  min-height: 0;
+  flex: 1;
+}
+[data-dual] .hh-connect .hh-dial-keys button {
+  min-height: 0;
+}
+[data-dual] .hh-settings {
+  display: flex;
+  flex-direction: column;
+  padding-inline: 18px;
+}
+[data-dual] .hh-sheet {
+  max-width: none;
+}
+[data-dual] .hh-done > div > div {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 4px 14px 14px;
+}
+[data-dual] .hh-done > div > div > * {
+  grid-column: 1;
+  grid-row: auto;
+}
+/* The result and those who have arrived are on the upper screen, the copy is among the buttons. */
+[data-dual] .hh-done > div > div > :first-child {
+  display: none;
+}
+.hh-below {
+  position: fixed;
+  z-index: 55;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: var(--hh-bg);
+  text-align: center;
+}
+.hh-below-mark {
+  display: grid;
+  width: 88px;
+  height: 88px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--hh-panel);
+  color: var(--hh-accent);
+}
+.hh-below-mark[data-done] {
+  background: #1d4539;
+  color: var(--color-ok);
+}
+.hh-below h2 {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.hh-below p {
+  color: var(--color-ink-200);
+  font-size: 17px;
+}
+.hh-below .hh-btn {
+  min-height: 56px;
+  margin-top: 10px;
+  padding: 0 28px;
+  font-size: 18px;
+}
+
+[data-dual] .hh-ways {
+  grid-template-columns: minmax(0, 1fr);
+}
+[data-dual] .hh-pick {
+  gap: 9px;
+  padding-inline: 8px;
+}
+
+/* ---- Fixing a Pokémon: all of it on one screen ---- */
+.hh-fix {
+  display: grid;
+  gap: 12px 22px;
+}
+.hh-fix-now {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.hh-fix-now header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+.hh-fix-now header > span {
+  width: 60px;
+  height: 60px;
+  flex: none;
+}
+.hh-fix-now header > div {
+  min-width: 0;
+}
+.hh-fix-now header p {
+  color: var(--color-ink-200);
+  font-size: 15px;
+}
+.hh-fix-now ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.hh-fix-now li {
+  display: flex;
+  min-width: 0;
+  min-height: 36px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 8px;
+  background: var(--hh-raised);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.hh-fix-now li[data-out] {
+  background: #302b23;
+  color: var(--color-warn);
+}
+.hh-fix-now li small {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 400;
+}
+.hh-fix-now li[data-in] {
+  background: #1d4539;
+  color: var(--color-ok);
+}
+.hh-fix-new {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+}
+.hh-fix-new h3 {
+  font-size: 16px !important;
+}
+.hh-fix-note {
+  color: var(--color-ink-300);
+  font-size: 14px;
+}
+@media (min-width: 700px) {
+  .hh-fix[data-wide] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+}
+
+/* ---- Nothing to show yet ---- */
+.hh-empty {
+  display: grid;
+  min-height: 100%;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: var(--color-ink-300);
+  font-size: 16px;
+  text-align: center;
+}
+.hh-empty h2 {
+  color: var(--hh-ink);
+  font-size: 22px !important;
+}
+
+/* ---- Guide ---- */
+.hh-guide {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: 236px minmax(0, 1fr);
+  gap: 16px;
+  padding: 0 14px 0;
+}
+.hh-guide > * {
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 14px;
+}
+.hh-guide > nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hh-guide nav button {
+  min-height: 42px;
+  flex: none;
+  padding: 4px 12px;
+  border-radius: 10px;
+  color: var(--color-ink-200);
+  font-size: 15px;
+  text-align: left;
+}
+.hh-guide nav [aria-current] {
+  background: var(--hh-fill);
+  color: var(--hh-accent);
+  font-weight: 600;
+}
+.hh-guide article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.hh-guide h2 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.hh-guide article > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.hh-shot img {
+  width: 100%;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--color-ink-600);
+}
+.hh-tip {
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: var(--hh-panel);
+  color: var(--color-ink-200);
+  font-size: 15px;
+  line-height: 1.35;
+}
+.hh-large {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000000d9;
+}
+.hh-large img {
+  max-width: 100%;
+  max-height: 100%;
+}
+[data-dual] .hh-guide {
+  grid-template-columns: 186px minmax(0, 1fr);
+}
+
+/* ---- Texts shared with the desktop app: read from further, and pressed with a finger ---- */
+[data-platform='android'] :is([role='dialog'], .hh-settings, .hh-plain) :is(.text-\[11px\], .text-\[12px\]) {
+  font-size: 14px;
+}
+[data-platform='android'] :is([role='dialog'], .hh-settings, .hh-plain) :is(.text-\[13px\], .text-\[14px\]) {
+  font-size: 15px;
+}
+[data-platform='android'] :is([role='dialog'], .hh-settings, .hh-plain) button.min-h-\[34px\] {
+  min-height: 44px;
+}
+
+/* ---- Lower screen: the three ways to add a game fit without scrolling, and the keys take the width ---- */
+[data-dual] .hh-ways button {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 14px;
+  padding: 11px 16px;
+}
+[data-dual] .hh-ways button > svg {
+  grid-row: 1 / span 2;
+}
+[data-dual] .hh-dial-keys {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(108px, 1.5fr);
+}
+[data-dual] .hh-sheet-body:has(.hh-fix) {
+  gap: 9px;
+  padding-bottom: 12px;
+}
+[data-dual] .hh-fix {
+  gap: 9px;
+}
+[data-dual] .hh-fix-now header > span {
+  width: 46px;
+  height: 46px;
+}
+/* The list goes on under the edge: it fades there. */
+.hh-guide > nav {
+  padding-bottom: 34px;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
+}
+.hh-guide > nav {
+  padding-inline: 3px;
+}
+.hh-note,
+.hh-error {
+  overflow-wrap: anywhere;
+}
+
+/* ---- Report: long paths and sums are cut, the button keeps its label on one line ---- */
+.hh-plain article {
+  overflow-wrap: anywhere;
+}

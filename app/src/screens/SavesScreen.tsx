@@ -1,5 +1,3 @@
-import { getCurrentWebview } from '@tauri-apps/api/webview'
-import { open } from '@tauri-apps/plugin-dialog'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { api, errorMessage } from '../api'
 import type { SaveSummary } from '../bindings/SaveSummary'
@@ -11,6 +9,7 @@ import { Alert, Button, Spinner } from '../components/ui'
 import { formatTime, getLang, getT, useT, type Dict } from '../i18n'
 import { fileName } from '../lib/ui'
 import type { AppState } from '../state'
+import { isAndroid, onDragDrop, open } from '../platform'
 
 const EXTENSIONS = ['sav', 'dsv', 'SAV']
 
@@ -55,7 +54,7 @@ export function SavesScreen({ app, onNext }: { app: AppState; onNext: () => void
   // file from its size (128 KB → Gen 3, 512 KB → Black/White).
   useEffect(() => {
     const sideAt = (x: number): Side => (x / window.devicePixelRatio < window.innerWidth / 2 ? 'gen3' : 'bw')
-    const un = getCurrentWebview().onDragDropEvent(async (event) => {
+    return onDragDrop(async (event) => {
       const p = event.payload
       if (p.type === 'enter' || p.type === 'over') setHover(sideAt(p.position.x))
       else if (p.type === 'leave') setHover(null)
@@ -86,17 +85,19 @@ export function SavesScreen({ app, onNext }: { app: AppState; onNext: () => void
         }
       }
     })
-    return () => {
-      void un.then((f) => f())
-    }
   }, [updateSaves, expect])
 
   const filters = [{ name: t.saves.fileFilter, extensions: EXTENSIONS }]
 
   const addGen3 = async () => {
-    const picked = await open({ multiple: true, directory: false, filters, title: t.saves.gen3Title })
-    if (!picked) return
-    const list = Array.isArray(picked) ? picked : [picked]
+    const list = await open({
+      multiple: true,
+      directory: false,
+      filters,
+      title: t.saves.gen3Title,
+      kinds: ['gen3'],
+    })
+    if (!list) return
     const fresh = list.filter((p) => !saves.gen3.includes(p))
     if (fresh.length === 0) return notify(t.saves.alreadyListed)
     expect(fresh)
@@ -104,13 +105,15 @@ export function SavesScreen({ app, onNext }: { app: AppState; onNext: () => void
   }
 
   const pickBw = async () => {
-    const picked = await open({
-      multiple: false,
-      directory: false,
-      filters,
-      title: t.saves.bwTitle,
-    })
-    if (typeof picked !== 'string') return
+    const [picked] =
+      (await open({
+        multiple: false,
+        directory: false,
+        filters,
+        title: t.saves.bwTitle,
+        kinds: ['gen5'],
+      })) ?? []
+    if (!picked) return
     if (picked === saves.bw) return notify(t.saves.alreadyLoaded)
     expect([picked])
     updateSaves((s) => ({ ...s, bw: picked }))
@@ -243,7 +246,7 @@ export function SavesScreen({ app, onNext }: { app: AppState; onNext: () => void
           {backup ? t.saves.lastBackup(formatTime(backup.at)) : t.saves.neverModified}
         </span>
         <div className="ml-auto flex items-center gap-2">
-          {backup && (
+          {backup && !isAndroid && (
             <Button
               variant="ghost"
               onClick={() =>
@@ -308,7 +311,7 @@ function Column({
         active ? 'border-accent bg-accent/10' : 'border-ink-700 bg-ink-900'
       }`}
     >
-      <header className="flex items-center justify-between gap-4 border-b border-ink-700 px-5 py-4">
+      <header className="flex items-center justify-between gap-4 border-b phone:flex-wrap phone:gap-3 border-ink-700 px-5 py-4">
         <div>
           <h2 className="text-lg font-semibold">{title}</h2>
           <p className="text-[12px] text-ink-300">{hint}</p>

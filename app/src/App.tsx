@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { errorMessage } from './api'
+import { api, errorMessage } from './api'
 import { LANG_NAMES, LANGS, setLang, useLang, useT, type Lang } from './i18n'
 import { SpritesContext } from './lib/settings'
+import { isAndroid } from './platform'
 import { playSound, setSoundsEnabled, soundsEnabled, unlockSound } from './lib/sound'
 import { Icon, type IconName } from './components/Icon'
+import { FolderSettings } from './components/FolderSettings'
 import { JournalSettings } from './components/JournalSettings'
 import { Rail, type Page } from './components/Rail'
+import { SavePicker } from './components/SavePicker'
 import { TransferShow } from './components/TransferShow'
 import { Alert, Button, Modal, Spinner, Toast, Toggle } from './components/ui'
 import { AdvancedScreen } from './screens/AdvancedScreen'
@@ -75,6 +78,27 @@ export default function App() {
           ? () => adv.setStep('saves')
           : null
 
+  // Android's Back button, once nothing is open (lib/back.ts): step before, home, then leave the app (event not handled).
+  useEffect(() => {
+    const onBack = (e: Event) => {
+      if (back) back()
+      else if (page !== 'home') setPage('home')
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('pokehop:back', onBack)
+    return () => window.removeEventListener('pokehop:back', onBack)
+  })
+
+  const [versions, setVersions] = useState<string | null>(null)
+  useEffect(() => {
+    if (!isAndroid) return
+    api
+      .appInfo()
+      .then((v) => setVersions(`PokeHop ${v.appVersion} · PKHeX.Core ${v.pkhexVersion}`))
+      .catch((e: unknown) => console.error(e))
+  }, [])
+
   // Development only: saves loaded at startup (VITE_DEMO_GEN3, VITE_DEMO_BW, VITE_DEMO_SCREEN).
   const demo = useRef(false)
   useEffect(() => {
@@ -131,21 +155,27 @@ export default function App() {
   return (
     <SpritesContext.Provider value={sprites}>
       <div className="app-bg" aria-hidden="true" />
-      <div className="flex h-full gap-3 p-3">
+      <div className="flex h-full gap-3 p-3 phone:flex-col phone:gap-2 phone:p-2 short:gap-2 short:p-2">
         <Rail page={page} onPage={setPage} onSettings={() => setSettings(true)} />
 
-        <div className="relative flex min-w-0 flex-1 flex-col">
+        <div className="relative flex min-w-0 flex-1 flex-col phone:min-h-0">
           {/* Same height as the space for the window buttons above the rail: everything lines up. */}
-          <div data-tauri-drag-region className="h-8 shrink-0" />
+          <div data-tauri-drag-region className="h-8 shrink-0 android:hidden" />
           {/* Transfer steps */}
           {/* Home: no title bar, the cards get the height. */}
           <header
             data-tauri-drag-region
-            className={`relative flex shrink-0 items-start justify-center gap-3 ${page === 'home' ? 'h-0' : 'pb-3'}`}
+            className={`relative flex shrink-0 items-start justify-center gap-3 ${page === 'home' ? 'h-0' : 'pb-3 short:pb-1.5'}`}
           >
             {back && (
-              <Button variant="ghost" onClick={back} className="absolute top-1 left-0">
-                <Icon name="chevron-left" size={16} strokeWidth={2.4} /> {t.common.back}
+              <Button
+                variant="ghost"
+                onClick={back}
+                aria-label={t.common.back}
+                className="absolute top-1 left-0 phone:static"
+              >
+                <Icon name="chevron-left" size={16} strokeWidth={2.4} />{' '}
+                <span className="phone:hidden">{t.common.back}</span>
               </Button>
             )}
             {page === 'vc' ? (
@@ -283,6 +313,8 @@ export default function App() {
         ))}
       </div>
 
+      {isAndroid && <SavePicker />}
+
       {settings && (
         <Modal
           title={t.settings.title}
@@ -334,6 +366,8 @@ export default function App() {
               void app.reload()
             }}
           />
+          {isAndroid && <FolderSettings />}
+          {versions && <p className="mt-5 font-mono text-[12px] text-ink-300">{versions}</p>}
         </Modal>
       )}
     </SpritesContext.Provider>

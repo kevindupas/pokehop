@@ -1,23 +1,19 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { useBack } from '../lib/back'
 import type { MonInfo } from '../bindings/MonInfo'
 import { useT } from '../i18n'
+import { FLIGHT, usePhase } from '../lib/show'
 import { playSound } from '../lib/sound'
 import { GameBall, GameCart } from './Cartridges'
 import { Icon } from './Icon'
 import { Sprite } from './Sprite'
 import { Button } from './ui'
 
-/** Length of a flight, number of balls in the air, minimum length of the animation (in ms). */
-const FLIGHT = 2100
+/** Number of balls in the air. */
 const BALLS = 6
-const MIN_SHOW = 4200
-
-type Phase = 'fly' | 'land' | 'done'
-
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** What the show needs of a Pokémon. */
-type ShowMon = { id: string; info: MonInfo }
+export type ShowMon = { id: string; info: MonInfo }
 
 /**
  * Full screen while writing: the Poké Balls go from the cartridges (GBA or Game Boy) to the DS card,
@@ -45,8 +41,9 @@ export function TransferShow({
   /** Texts in place of those of the Black/White transfer. */
   texts?: { running: string; writing: string; arrived: string; verified: string }
   ready: boolean
-  onArrived: () => void
-  onClose: () => void
+  onArrived?: () => void
+  /** Without it, there is nothing to press: the button is on the other screen. */
+  onClose?: () => void
 }) {
   const t = useT()
   const label = (m: ShowMon) =>
@@ -55,36 +52,8 @@ export function TransferShow({
       : m.info.isNicknamed
         ? `${m.info.nickname} (${m.info.speciesName})`
         : m.info.speciesName
-  const [phase, setPhase] = useState<Phase>('fly')
+  const phase = usePhase(ready, onArrived)
   const [current, setCurrent] = useState(0)
-  const start = useRef(0)
-  const arrived = useRef(onArrived)
-  useEffect(() => {
-    arrived.current = onArrived
-  }, [onArrived])
-  useEffect(() => {
-    start.current = performance.now()
-  }, [])
-
-  // Save checked: no more balls leave, the last ones land, then the arrival is celebrated.
-  useEffect(() => {
-    if (!ready) return
-    const still = reducedMotion()
-    const wait = still ? 0 : Math.max(0, MIN_SHOW - (performance.now() - start.current))
-    const land = setTimeout(() => setPhase('land'), wait)
-    const done = setTimeout(
-      () => {
-        setPhase('done')
-        arrived.current()
-      },
-      wait + (still ? 0 : FLIGHT),
-    )
-    return () => {
-      clearTimeout(land)
-      clearTimeout(done)
-    }
-  }, [ready])
-
   useEffect(() => {
     if (phase === 'done' || mons.length < 2) return
     const timer = setInterval(() => setCurrent((i) => (i + 1) % mons.length), 700)
@@ -94,6 +63,7 @@ export function TransferShow({
   const carts = games.slice(0, 3)
   const mon = mons[current]
   const done = phase === 'done'
+  useBack(() => done && onClose?.())
   const n = mons.length
 
   return (
@@ -183,9 +153,11 @@ export function TransferShow({
               ))}
               {n > 10 && <span className="self-center pl-3 text-[16px] text-ink-300">+{n - 10}</span>}
             </div>
-            <Button variant="primary" autoFocus className="min-h-[42px] px-6 text-[15px]" onClick={onClose}>
-              {t.show.next} <Icon name="arrow-right" size={16} strokeWidth={2.4} />
-            </Button>
+            {onClose && (
+              <Button variant="primary" autoFocus className="min-h-[42px] px-6 text-[15px]" onClick={onClose}>
+                {t.show.next} <Icon name="arrow-right" size={16} strokeWidth={2.4} />
+              </Button>
+            )}
           </>
         ) : (
           mon && (

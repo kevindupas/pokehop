@@ -1,4 +1,4 @@
-import { save } from '@tauri-apps/plugin-dialog'
+import { isAndroid, save } from '../platform'
 import { useMemo, useState, type ReactNode } from 'react'
 import { api, errorMessage } from '../api'
 import type { ConsoleOrigin } from '../bindings/ConsoleOrigin'
@@ -197,7 +197,7 @@ function Hero({
   const src = gameInfo(gen3[0]?.game ?? 'E')
   return (
     <section className="relative rounded-xl border border-ink-700 bg-ink-900 px-6 py-5">
-      <div className="relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 @4xl:gap-8">
+      <div className="relative grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 phone:grid-cols-1 phone:justify-items-center phone:gap-6 @4xl:gap-8">
         {/* Gen 3 saves */}
         <div className="flex min-w-0 items-center gap-4">
           <div className="flex shrink-0 -space-x-6">
@@ -217,7 +217,7 @@ function Hero({
         </div>
 
         {/* Journey */}
-        <div className="flex w-[min(340px,30cqw)] flex-col items-center">
+        <div className="flex w-[min(340px,30cqw)] flex-col items-center phone:w-full">
           <div className="text-[36px] leading-none font-bold text-ink-100 tabular-nums">
             {formatNumber(count)}
           </div>
@@ -531,7 +531,7 @@ function Placement({ sim }: { sim: ReportDocument }) {
 
 /* ------------------------------------------------------------------ */
 
-function ConfirmWrite({
+export function ConfirmWrite({
   output,
   sim,
   gen3,
@@ -624,7 +624,9 @@ function ConfirmWrite({
           <Icon name="file" size={18} className="mt-0.5 text-accent" />
           <span className="min-w-0">
             {t.confirm.file} <span className="font-mono text-accent">{fileName(output)}</span>
-            <span className="block truncate font-mono text-[11px] text-ink-300">{output}</span>
+            {!isAndroid && (
+              <span className="block truncate font-mono text-[11px] text-ink-300">{output}</span>
+            )}
           </span>
         </li>
       </ul>
@@ -634,7 +636,7 @@ function ConfirmWrite({
 
 /* ------------------------------------------------------------------ */
 
-function DoneScreen({
+export function DoneScreen({
   doc,
   gen3,
   origin,
@@ -649,6 +651,9 @@ function DoneScreen({
   const a = doc.apply!
   const [err, setErr] = useState<unknown>(null)
   const run = (p: Promise<void>) => p.catch((e: unknown) => setErr(e))
+  const saveCopy = async () => {
+    if (await api.exportSave(a.outputPath)) notify(getT().mobile.copySaved)
+  }
   const arrivals = doc.mons.filter((m) => m.status === 'ok').slice(0, 24)
   const [sent, setSent] = useState<ConsoleUpload | null>(null)
   const [sending, setSending] = useState(false)
@@ -736,16 +741,26 @@ function DoneScreen({
             )}
             <div className="mt-5 inline-flex max-w-full items-center gap-2 rounded-full bg-ink-950 px-4 py-2 font-mono text-[12px] text-ink-200">
               <Icon name="file" size={14} />
-              <span className="truncate">{a.outputPath}</span>
+              <span className="truncate">{isAndroid ? fileName(a.outputPath) : a.outputPath}</span>
             </div>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <Button onClick={() => void run(api.openReport())}>
-                <Icon name="file" size={16} /> {t.done.openReport}
-              </Button>
-              <Button onClick={() => void run(api.reveal(a.outputPath))}>
-                <Icon name="folder" size={16} /> {t.done.showSave}
-              </Button>
-              {doc.backupDir && (
+              {isAndroid ? (
+                a.verified && (
+                  <Button variant="primary" onClick={() => void run(saveCopy())}>
+                    <Icon name="download" size={16} /> {t.mobile.saveCopy}
+                  </Button>
+                )
+              ) : (
+                <>
+                  <Button onClick={() => void run(api.openReport())}>
+                    <Icon name="file" size={16} /> {t.done.openReport}
+                  </Button>
+                  <Button onClick={() => void run(api.reveal(a.outputPath))}>
+                    <Icon name="folder" size={16} /> {t.done.showSave}
+                  </Button>
+                </>
+              )}
+              {doc.backupDir && !isAndroid && (
                 <Button onClick={() => void run(api.reveal(doc.backupDir!))}>
                   <Icon name="shield" size={16} /> {t.done.backup}
                 </Button>

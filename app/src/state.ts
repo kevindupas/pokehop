@@ -7,8 +7,10 @@ import type { ReportDocument } from './bindings/ReportDocument'
 import type { SavesInput } from './bindings/SavesInput'
 import type { TransferInput } from './bindings/TransferInput'
 import { getLang, getT, type Dict } from './i18n'
+import { keepCopies } from './lib/copies'
 import { playSound, unlockSound } from './lib/sound'
 import type { Filter } from './lib/ui'
+import { isAndroid } from './platform'
 
 export type Screen = 'saves' | 'pokemon' | 'bw' | 'transfer'
 
@@ -164,7 +166,9 @@ export function useAppState() {
         // By default: everything that can go through, within the number of slots.
         const all = source.filter((m) => m.status === 'ok' || m.status === 'listed').map((m) => m.id)
         setSelected(limit(new Set(), new Set(all), places))
-        if (places !== null) notify(getT().toasts.analysed(all.length, places), places > 0)
+        // Android: the page already says it, and the message would hide its title.
+        if (places !== null && !(isAndroid && places > 0))
+          notify(getT().toasts.analysed(all.length, places), places > 0)
       } catch (e) {
         if (id !== loadId.current) return
         setError(e)
@@ -259,7 +263,7 @@ export function useAppState() {
       } else if (doc.summary && doc.summary.missing > 0) {
         notify(t.missing(doc.summary.missing), false)
       } else if (doc.summary) {
-        notify(t.simulated(doc.summary.transferred, doc.transporterPlan?.passCount ?? 0))
+        if (!isAndroid) notify(t.simulated(doc.summary.transferred, doc.transporterPlan?.passCount ?? 0))
       }
     } catch (e) {
       setError(e)
@@ -283,6 +287,7 @@ export function useAppState() {
           const moved = doc.transporterPlan?.box1MovedTo ?? null
           const message = (t: Dict) => t.toasts.written(written, moved)
           setShow((s) => s && { ...s, message })
+          void keepCopies(doc.apply.outputPath, doc.backupDir, notify)
         } else {
           setShow(null)
           playSound('error')

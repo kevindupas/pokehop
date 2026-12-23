@@ -1,26 +1,18 @@
-import { useEffect, useMemo, useState } from 'react'
-import type { MonFix } from '../bindings/MonFix'
+import { useMemo, useState } from 'react'
 import type { MonResult } from '../bindings/MonResult'
 import { FixDialog } from '../components/FixDialog'
 import { Icon } from '../components/Icon'
 import { EggBadge, Sprite } from '../components/Sprite'
 import { Button, Modal, Toggle } from '../components/ui'
 import { formatNumber, gameNames, useT } from '../i18n'
+import { useBack } from '../lib/back'
+import { easyFixes, pickMissing, selectable } from '../lib/pick'
 import { BADGES, badgeOf, FILTERS, monLabel, pad3, pad5, type Filter } from '../lib/ui'
 import { GameEmblem } from '../components/GameEmblem'
 import type { AppState } from '../state'
 
 /** Box shown: number (from 1) or party. */
 type View = number | 'party'
-
-const selectable = (m: MonResult) => m.status === 'ok' || m.status === 'listed'
-
-/** Simple fix: HM moves to forget without a move to pick, and/or Mail to take back. */
-function easyFix(m: MonResult): MonFix | null {
-  const f = m.fixable
-  if (!f || badgeOf(m) !== 'fixable' || f.replacementRequired) return null
-  return { forgetHms: f.hms.length > 0, replacement: null, removeMail: f.mail !== null }
-}
 
 export function PokemonScreen({ app, onNext }: { app: AppState; onNext: () => void }) {
   const t = useT()
@@ -34,11 +26,7 @@ export function PokemonScreen({ app, onNext }: { app: AppState; onNext: () => vo
 
   const filter = app.pokemonFilter
   // Escape closes the details.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setFocusId(null)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  useBack(() => setFocusId(null), focusId !== null)
 
   const current = saves[Math.min(app.currentSave, saves.length - 1)]
   const { mons, selected, setSelection } = app
@@ -60,14 +48,7 @@ export function PokemonScreen({ app, onNext }: { app: AppState; onNext: () => vo
     for (const m of saveMons) c.set(badgeOf(m), (c.get(badgeOf(m)) ?? 0) + 1)
     return c
   }, [saveMons])
-  const easy = useMemo(() => {
-    const list: [MonResult, MonFix][] = []
-    for (const m of mons) {
-      const f = app.fixes[m.id] ? null : easyFix(m)
-      if (f) list.push([m, f])
-    }
-    return list
-  }, [mons, app.fixes])
+  const easy = useMemo(() => easyFixes(mons, app.fixes), [mons, app.fixes])
   const totals = useMemo(() => {
     const sel = mons.filter((m) => selected.has(m.id))
     return { selected: sel.length, ok: sel.filter((m) => m.status === 'ok').length }
@@ -98,25 +79,9 @@ export function PokemonScreen({ app, onNext }: { app: AppState; onNext: () => vo
   const owned = app.analysis?.bwSpecies ?? null
   const selectMissing = () => {
     if (!owned) return
-    const have = new Set(owned)
-    // Already sent in an earlier transfer: they aren't missing, even if they have left Black/White.
-    for (const m of mons)
-      if (m.reasons.some((r) => r.code === 'already_transferred')) have.add(m.info.species)
-    const best = new Map<number, MonResult>()
-    for (const m of mons) {
-      if (!selectable(m) || have.has(m.info.species)) continue
-      const b = best.get(m.info.species)
-      const better = !b || (m.info.isShiny !== b.info.isShiny ? m.info.isShiny : m.info.level > b.info.level)
-      if (better) best.set(m.info.species, m)
-    }
-    const ids = [...best.values()].map((m) => m.id)
+    const { ids, fixable } = pickMissing(mons, owned)
     const kept = ids.slice(0, capacity ?? ids.length)
     setSelection(() => new Set(kept))
-    const fixable = new Set(
-      mons
-        .filter((m) => badgeOf(m) === 'fixable' && !have.has(m.info.species) && !best.has(m.info.species))
-        .map((m) => m.info.species),
-    ).size
     const extra = fixable > 0 ? ` ${t.pokemon.missingFixable(fixable)}` : ''
     app.notify(t.pokemon.missingTicked(kept.length, ids.length) + extra)
   }
@@ -143,7 +108,7 @@ export function PokemonScreen({ app, onNext }: { app: AppState; onNext: () => vo
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col phone:overflow-y-auto">
       {/* ---- A single bar: filters, search, fixes ---- */}
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-ink-700 px-3 py-2.5 @6xl:px-4">
         <div className="flex rounded-xl border border-ink-700 bg-ink-900 p-1">
@@ -192,11 +157,11 @@ export function PokemonScreen({ app, onNext }: { app: AppState; onNext: () => vo
         )}
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[136px_minmax(0,1fr)_250px] gap-3 p-3 @5xl:grid-cols-[160px_minmax(0,1fr)_300px] @6xl:gap-4 @6xl:p-4 @7xl:grid-cols-[180px_minmax(0,1fr)_360px]">
+      <div className="grid min-h-0 flex-1 phone:flex phone:flex-none phone:flex-col grid-cols-[136px_minmax(0,1fr)_250px] gap-3 p-3 @5xl:grid-cols-[160px_minmax(0,1fr)_300px] @6xl:gap-4 @6xl:p-4 @7xl:grid-cols-[180px_minmax(0,1fr)_360px]">
         {/* ---- Left: the boxes ---- */}
-        <nav className="flex min-h-0 flex-col gap-1 overflow-y-auto rounded-2xl border border-ink-700 bg-ink-900 p-1.5">
+        <nav className="flex min-h-0 flex-col gap-1 overflow-y-auto phone:shrink-0 phone:flex-row phone:overflow-x-auto rounded-2xl border border-ink-700 bg-ink-900 p-1.5">
           {saves.length > 1 && (
-            <div className="mb-2 flex flex-col gap-1 border-b border-ink-700 pb-2">
+            <div className="mb-2 flex flex-col gap-1 border-b border-ink-700 pb-2 phone:mb-0 phone:flex-row phone:border-r phone:border-b-0 phone:pr-1 phone:pb-0">
               {saves.map((sv, i) => (
                 <button
                   key={sv.id}
@@ -274,7 +239,7 @@ export function PokemonScreen({ app, onNext }: { app: AppState; onNext: () => vo
             </label>
           </div>
           {/* The grid keeps square cells: its width follows the space available in width AND height. */}
-          <div className="box-bg min-h-0 flex-1 p-2 [container-type:size] @6xl:p-3">
+          <div className="box-bg min-h-0 flex-1 p-2 [container-type:size] phone:flex-none phone:[container-type:inline-size] short:overflow-y-auto short:[container-type:inline-size] @6xl:p-3">
             <div
               className="mx-auto grid grid-cols-6 gap-1.5"
               style={{ width: 'min(100cqw, calc(100cqh * 1.17))' }}
@@ -315,7 +280,7 @@ export function PokemonScreen({ app, onNext }: { app: AppState; onNext: () => vo
       </div>
 
       {/* ---- Bottom bar ---- */}
-      <footer className="flex flex-wrap items-center gap-4 border-t border-ink-700 bg-ink-950 px-6 py-3 [@media(max-height:760px)]:py-2">
+      <footer className="flex flex-wrap items-center gap-4 border-t border-ink-700 bg-ink-950 px-6 py-3 short:gap-2 short:px-3 short:py-1 short:[&_button]:px-2.5 [@media(max-height:760px)]:py-2">
         <div className="flex items-baseline gap-2">
           <span
             className={`text-2xl font-bold tabular-nums ${over ? 'text-bad' : full ? 'text-warn' : 'text-accent'}`}
@@ -330,7 +295,7 @@ export function PokemonScreen({ app, onNext }: { app: AppState; onNext: () => vo
           </span>
         </div>
         {capacity !== null && (
-          <span className={`text-[13px] ${full ? 'text-warn' : 'text-ink-300'}`}>
+          <span className={`text-[13px] ${full ? 'text-warn' : 'text-ink-300 short:hidden'}`}>
             {capacity === 0
               ? t.pokemon.noEmptyBox
               : over
@@ -342,7 +307,7 @@ export function PokemonScreen({ app, onNext }: { app: AppState; onNext: () => vo
                     : t.pokemon.slotsLeft(capacity - selected.size)}
           </span>
         )}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           <Button onClick={selectMissing} disabled={!owned || !!app.busy} title={t.pokemon.missingTip}>
             <Icon name="pokeball" size={16} /> {t.pokemon.missingOnly}
           </Button>
@@ -419,6 +384,7 @@ function NavButton({ label, dir, onClick }: { label: string; dir: 'left' | 'righ
   return (
     <button
       type="button"
+      data-pad={dir === 'left' ? 'previous' : 'next'}
       aria-label={label}
       title={label}
       onClick={onClick}
@@ -490,7 +456,7 @@ function MonCell({
             e.stopPropagation()
             onToggle(!checked)
           }}
-          className={`absolute top-1 left-1 z-10 flex h-[18px] w-[18px] items-center justify-center rounded-full border-2 text-[11px] font-bold transition ${
+          className={`absolute top-1 left-1 z-10 flex h-[18px] w-[18px] items-center justify-center rounded-full border-2 text-[11px] font-bold transition android:before:absolute android:before:-inset-2.5 android:before:content-[''] ${
             checked
               ? 'border-accent bg-accent text-ink-950'
               : 'border-ink-500 bg-ink-900 text-transparent hover:border-accent'

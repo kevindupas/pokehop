@@ -4,6 +4,8 @@
  */
 export type IconName =
   | 'check'
+  | 'info'
+  | 'plus'
   | 'x'
   | 'wrench'
   | 'swap'
@@ -111,6 +113,13 @@ const PATHS: Record<IconName, React.ReactNode> = {
   ),
   play: <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.5M12 7.6v.1" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
   x: <path d="M6.5 6.5l11 11m0-11l-11 11" />,
   wrench: (
     <path d="M14.7 6.3a4 4 0 0 0-5.2 5.2l-5 5a1.8 1.8 0 0 0 2.5 2.5l5-5a4 4 0 0 0 5.2-5.2l-2.5 2.5-2.4-.6-.6-2.4z" />

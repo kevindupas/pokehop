@@ -5,18 +5,14 @@ import type { ConsoleGame } from '../bindings/ConsoleGame'
 import type { ConsoleOrigin } from '../bindings/ConsoleOrigin'
 import type { VcReportDocument } from '../bindings/VcReportDocument'
 import { formatDateTime, gameName, LANG_NAMES, useT, type Lang } from '../i18n'
+import { ADDRESS_KEY, savedAddress } from '../lib/address'
+import { isAndroid } from '../platform'
+import { AddressPad } from './AddressPad'
 import { Icon } from './Icon'
 import { Alert, Button, Modal, Rich, Spinner } from './ui'
 
-const ADDRESS_KEY = 'gen3-to-bw.3ds-address'
-const DEFAULT_ADDRESS = '3ds-ftpd.local'
-
-function savedAddress(): string {
-  return localStorage.getItem(ADDRESS_KEY) || DEFAULT_ADDRESS
-}
-
 /** "BW-20120521-102441" → date and time in the current language (otherwise the name as it is). */
-function backupLabel(name: string): string {
+export function backupLabel(name: string): string {
   const m = name.match(/(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})$/)
   return m ? formatDateTime(new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5])) : name
 }
@@ -51,6 +47,8 @@ function AddressForm({
   onConnect: () => void
 }) {
   const t = useT()
+  if (isAndroid)
+    return <AddressPad address={address} setAddress={setAddress} busy={busy} onConnect={onConnect} />
   return (
     <form
       className="flex flex-wrap items-center gap-3"

@@ -1,4 +1,4 @@
-import { save } from '@tauri-apps/plugin-dialog'
+import { isAndroid, save } from '../platform'
 import { useEffect, useState, type ElementType, type HTMLAttributes } from 'react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
@@ -61,18 +61,33 @@ export function ReportScreen({ notify, dataLang }: Pick<AppState, 'notify' | 'da
         filters: [{ name: 'Markdown', extensions: ['md'] }],
       })
       if (!dest) return
-      await api.exportReport(dest)
+      if ((await api.exportReport(dest)) === false) return
       notify(t.report.saved(dest))
     } catch (e) {
       setErr(e)
     }
   }
 
+  // Nothing to read yet: not a failure.
+  if (isAndroid && err && /^no_report/.test((err as { key?: string }).key ?? ''))
+    return (
+      <div className="hh-empty">
+        <Icon name="file" size={44} strokeWidth={1.8} />
+        <h2>{t.mobile.hh.reportNone}</h2>
+        <p>{t.mobile.hh.reportNoneHint}</p>
+      </div>
+    )
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 items-center justify-between gap-4 border-b border-ink-700 px-4 py-3 @5xl:px-6">
         <p className="text-[13px] text-ink-300">{t.report.intro}</p>
-        <Button variant="primary" onClick={() => void download()} disabled={!text}>
+        <Button
+          variant="primary"
+          className="shrink-0 whitespace-nowrap"
+          onClick={() => void download()}
+          disabled={!text}
+        >
           <Icon name="download" size={16} /> {t.report.download}
         </Button>
       </div>

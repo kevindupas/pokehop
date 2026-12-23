@@ -1,5 +1,8 @@
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useBack } from '../lib/back'
+import { isAndroid } from '../platform'
 import { Icon } from './Icon'
+import { Sheet } from './Sheet'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 
@@ -51,21 +54,13 @@ export function Stat({
 
 export function Alert({ tone, children }: { tone: 'warn' | 'bad' | 'ok' | 'info'; children: ReactNode }) {
   const color = {
-    warn: 'var(--color-warn)',
-    bad: 'var(--color-bad)',
-    ok: 'var(--color-ok)',
-    info: 'var(--color-accent)',
+    warn: 'border-warn/45 bg-warn/10',
+    bad: 'border-bad/45 bg-bad/10',
+    ok: 'border-ok/45 bg-ok/10',
+    info: 'border-accent/45 bg-accent/10',
   }[tone]
   return (
-    <div
-      className="rise rounded-lg border px-4 py-3 text-[13px] leading-relaxed"
-      style={{
-        borderColor: `color-mix(in srgb, ${color} 45%, transparent)`,
-        background: `color-mix(in srgb, ${color} 10%, transparent)`,
-      }}
-    >
-      {children}
-    </div>
+    <div className={`rise rounded-lg border px-4 py-3 text-[13px] leading-relaxed ${color}`}>{children}</div>
   )
 }
 
@@ -82,20 +77,46 @@ export function Modal({
   footer: ReactNode
   wide?: boolean
 }) {
-  useEffect(() => {
-    if (!onClose) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  return isAndroid ? (
+    <Sheet label={title} onClose={onClose} footer={footer}>
+      <h2 className="hh-sheet-title">{title}</h2>
+      {children}
+    </Sheet>
+  ) : (
+    <WindowModal title={title} onClose={onClose} footer={footer} wide={wide}>
+      {children}
+    </WindowModal>
+  )
+}
+
+function WindowModal({
+  title,
+  children,
+  onClose,
+  footer,
+  wide,
+}: {
+  title: string
+  children: ReactNode
+  onClose?: () => void
+  footer: ReactNode
+  wide: boolean
+}) {
+  // Without `onClose` (work in progress), nothing below closes either.
+  useBack(() => onClose?.())
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60"
+    >
       <div
         className={`rise ${wide ? 'w-[1000px]' : 'w-[640px]'} max-w-[92vw] rounded-2xl border border-ink-600 bg-ink-900 shadow-2xl`}
       >
         <h2 className="border-b border-ink-700 px-6 py-4 text-lg font-semibold">{title}</h2>
         <div className={`${wide ? 'max-h-[72vh]' : 'max-h-[60vh]'} overflow-auto px-6 py-5`}>{children}</div>
-        <div className="flex justify-end gap-3 border-t border-ink-700 px-6 py-4">{footer}</div>
+        <div className="flex flex-wrap justify-end gap-3 border-t border-ink-700 px-6 py-4">{footer}</div>
       </div>
     </div>
   )

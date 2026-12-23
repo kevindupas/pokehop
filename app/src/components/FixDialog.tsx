@@ -1,7 +1,7 @@
-import { useState } from 'react'
 import type { MonFix } from '../bindings/MonFix'
 import type { MonResult } from '../bindings/MonResult'
 import { useT } from '../i18n'
+import { useFix } from '../lib/fix'
 import { monLabel } from '../lib/ui'
 import { Sprite } from './Sprite'
 import { Button, Modal } from './ui'
@@ -24,26 +24,7 @@ export function FixDialog({
   onApply: (fix: MonFix | null) => void
 }) {
   const t = useT()
-  const f = mon.fixable!
-  const [replacement, setReplacement] = useState<number | null>(current?.replacement ?? null)
-  const hmIds = new Set(f.hms.map((h) => h.id))
-
-  // Moves before the fix: those of the Pokémon as it is, or rebuilt when the fix is already applied (its HM moves
-  // forgotten, the relearned move added).
-  const before =
-    current && mon.fixesApplied.length > 0
-      ? [...mon.info.moves.filter((m) => m.id !== current.replacement), ...f.hms]
-      : mon.info.moves
-  const kept = before.filter((m) => !hmIds.has(m.id))
-  const learned = f.replacements.find((m) => m.id === replacement) ?? null
-  const after = f.hms.length > 0 ? [...kept, ...(learned ? [learned] : [])] : before
-  const missing = f.replacementRequired && replacement === null
-
-  const fix: MonFix = {
-    forgetHms: f.hms.length > 0,
-    replacement: f.hms.length > 0 ? replacement : null,
-    removeMail: f.mail !== null,
-  }
+  const { f, hmIds, before, after, replacement, setReplacement, missing, fix } = useFix(mon, current)
 
   return (
     <Modal

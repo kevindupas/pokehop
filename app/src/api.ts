@@ -1,14 +1,15 @@
-import { invoke } from '@tauri-apps/api/core'
 import type { AppError } from './bindings/AppError'
 import type { ClassifiedSave } from './bindings/ClassifiedSave'
 import type { JournalInfo } from './bindings/JournalInfo'
 import type { ReportDocument } from './bindings/ReportDocument'
 import type { SaveInfoDocument } from './bindings/SaveInfoDocument'
+import type { SaveSummary } from './bindings/SaveSummary'
 import type { SavesInput } from './bindings/SavesInput'
 import type { SmReportDocument } from './bindings/SmReportDocument'
 import type { TransferInput } from './bindings/TransferInput'
 import type { VcReportDocument } from './bindings/VcReportDocument'
 import type { Dict, Lang } from './i18n'
+import { invoke, isAndroid } from './platform'
 
 /**
  * Readable message for an error returned by Rust (AppError) or an unexpected one. Keep the raw error in
@@ -17,7 +18,9 @@ import type { Dict, Lang } from './i18n'
 export function errorMessage(e: unknown, t: Dict): string {
   if (!e || typeof e !== 'object' || !('message' in e)) return String(e)
   const { key, params, message } = e as Partial<AppError>
-  return (key && t.errors[key]?.(params ?? {})) || String(message)
+  const text = (key && t.errors[key]?.(params ?? {})) || String(message)
+  // Android: the folders of the app mean nothing to the user, only the name of the file does.
+  return isAndroid ? text.replace(/\/data\/(?:user\/\d+|data)\/\S*\//g, '') : text
 }
 
 import type { ConsoleDownload } from './bindings/ConsoleDownload'
@@ -25,7 +28,29 @@ import type { ConsoleGame } from './bindings/ConsoleGame'
 import type { ConsoleOrigin } from './bindings/ConsoleOrigin'
 import type { ConsoleUpload } from './bindings/ConsoleUpload'
 
+/** Folder linked on Android. `available`: false once the access is lost. */
+export type LinkedFolder = { uri: string; name: string; available: boolean }
+export type ScanResult = {
+  folders: LinkedFolder[]
+  saves: { path: string; file: string; folder: string; modified: string | null; save: SaveSummary }[]
+}
+
 export const api = {
+  /** Versions of the engine (Android only). */
+  appInfo: () => invoke<{ appVersion: string; pkhexVersion: string }>('app_info'),
+  // Android only: files outside the app.
+  scanSaves: (lang: Lang) => invoke<ScanResult>('scan_saves', { lang }),
+  pickFiles: (multiple: boolean) => invoke<string[]>('pick_files', { multiple }),
+  linkFolder: () => invoke<boolean>('link_folder'),
+  unlinkFolder: (uri: string) => invoke<void>('unlink_folder', { uri }),
+  copiesFolder: () => invoke<LinkedFolder | null>('copies_folder'),
+  linkCopiesFolder: () => invoke<LinkedFolder | null>('link_copies_folder'),
+  unlinkCopiesFolder: () => invoke<void>('unlink_copies_folder'),
+  /** After a write. False if no folder is set for copies. */
+  keepCopies: (path: string, backupDir: string | null) => invoke<boolean>('keep_copies', { path, backupDir }),
+  /** False if the user gives up. */
+  exportSave: (path: string) => invoke<boolean>('export_save', { path }),
+
   classifySaves: (paths: string[]) => invoke<ClassifiedSave[]>('classify_saves', { paths }),
   // `keepReport`: the report of the last write stays in place (texts read again in another language).
   loadSaves: (saves: SavesInput, lang: Lang, keepReport = false) =>
@@ -46,7 +71,8 @@ export const api = {
   defaultOutputPath: (bw: string) => invoke<string>('default_output_path', { bw }),
   openReport: () => invoke<void>('open_report'),
   readReport: () => invoke<string>('read_report'),
-  exportReport: (dest: string) => invoke<void>('export_report', { dest }),
+  /** False if the user gives up (Android, where the place is asked for now). */
+  exportReport: (dest: string) => invoke<boolean | null>('export_report', { dest }),
   reveal: (path: string) => invoke<void>('reveal', { path }),
   journalInfo: () => invoke<JournalInfo>('journal_info'),
   clearJournal: () => invoke<JournalInfo>('clear_journal'),
