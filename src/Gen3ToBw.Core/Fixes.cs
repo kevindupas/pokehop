@@ -44,10 +44,10 @@ public static class Fixes
         var kept = pk.Moves.Where(m => m != 0 && !hms.Contains(m)).ToList();
         return new FixOptions
         {
-            Hms = hms.Select(m => new MoveInfo(m, MonDescriber.MoveName(m))).ToList(),
+            Hms = hms.Select(m => MonDescriber.Move(m)).ToList(),
             Mail = mail ? MonDescriber.GetHeldItem(pk).Name : null,
             ReplacementRequired = hms.Count > 0 && kept.Count == 0,
-            Replacements = hms.Count == 0 ? [] : Candidates(pk, saveVersion, kept).Select(m => new MoveInfo(m, MonDescriber.MoveName(m))).ToList(),
+            Replacements = hms.Count == 0 ? [] : Candidates(pk, saveVersion, kept).Select(m => MonDescriber.Move(m)).ToList(),
         };
     }
 

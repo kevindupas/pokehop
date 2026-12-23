@@ -146,9 +146,9 @@ An impossible fix (move outside the list, nothing to fix) refuses the Pokémon w
 
 ### `MonInfo`
 
-`species` (National Pokédex number), `speciesName`, `nickname`, `isNicknamed`, `isEgg`, `level`, `nature`, `isShiny`, `heldItemId` (Gen 3 identifier), `heldItem` (`string | null`), `moves` (`{ id, name }[]`), `otName`, `tid`, `sid`, `pid` (`number`, unsigned 32-bit), `originGame`, `language`.
+`species` (National Pokédex number), `speciesName`, `nickname`, `isNicknamed`, `isEgg`, `level`, `nature`, `isShiny`, `heldItemId` (Gen 3 identifier), `heldItem` (`string | null`), `types` (`{ id, name }[]`, one or two: those of Black/White for Gen 3 to 5, of Gen 7 for the others; 0 Normal… 17 Fairy), `moves` (`{ id, name, type }[]`), `otName`, `tid`, `sid`, `pid` (`number`, unsigned 32-bit), `originGame`, `language`.
 
-`speciesName`, `nature`, `heldItem`, `moves[].name`, `originGame` and `language` are localised. `nickname` and `otName` are the Pokémon's own data, never translated.
+`speciesName`, `nature`, `heldItem`, `types[].name`, `moves[].name`, `originGame` and `language` are localised. `nickname` and `otName` are the Pokémon's own data, never translated.
 
 ### `Reason`
 
@@ -177,10 +177,10 @@ An impossible fix (move outside the list, nothing to fix) refuses the Pokémon w
 
 | Field | Type | Meaning |
 |---|---|---|
-| `hms` | `{ id, name }[]` | HM moves to forget |
+| `hms` | `{ id, name, type }[]` | HM moves to forget |
 | `mail` | `string \| null` | held Mail |
 | `replacementRequired` | `boolean` | only knows HM moves: a replacement move is required |
-| `replacements` | `{ id, name }[]` | level-up moves it can relearn (except HM moves and the moves it keeps), sorted by localised name: the order depends on the language |
+| `replacements` | `{ id, name, type }[]` | level-up moves it can relearn (except HM moves and the moves it keeps), sorted by localised name: the order depends on the language |
 
 ### `ItemChange`
 

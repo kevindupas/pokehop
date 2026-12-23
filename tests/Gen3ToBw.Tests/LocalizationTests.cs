@@ -133,6 +133,8 @@ public partial class LocalizationTests : IDisposable
             PkhexSetup.Language = lang;
             var strings = GameInfo.GetStrings(lang);
             var info = MonDescriber.Describe(mon);
+            Assert.InRange(info.Types.Count, 1, 2);
+            Assert.All(info.Types, t => Assert.DoesNotContain('#', t.Name));
             Assert.Equal(strings.specieslist[mon.Species], info.SpeciesName);
             Assert.Equal(strings.natures[(int)mon.Nature], info.Nature);
             var reason = Assert.Single(Conversion.Convert(mon).Reasons, r => r.Code == ReasonCode.Illegal);

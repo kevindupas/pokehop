@@ -303,6 +303,18 @@ pub struct SlotRef {
 pub struct MoveInfo {
     pub id: u32,
     pub name: String,
+    /// Numbered as in `TypeInfo`.
+    #[serde(default)]
+    pub r#type: u32,
+}
+
+/// 0 Normal, 1 Fighting… 16 Dark, 17 Fairy.
+#[derive(Debug, Clone, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct TypeInfo {
+    pub id: u32,
+    pub name: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
@@ -319,6 +331,8 @@ pub struct MonInfo {
     pub is_shiny: bool,
     pub held_item_id: u32,
     pub held_item: Option<String>,
+    #[serde(default)]
+    pub types: Vec<TypeInfo>,
     pub moves: Vec<MoveInfo>,
     pub ot_name: String,
     pub tid: u32,

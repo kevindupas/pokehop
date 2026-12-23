@@ -75,7 +75,11 @@ public sealed record SaveSummary
     public IReadOnlyList<string> Warnings { get; init; } = [];
 }
 
-public sealed record MoveInfo(int Id, string Name);
+/// <param name="Type">Type of the move, numbered as in <see cref="TypeInfo"/>.</param>
+public sealed record MoveInfo(int Id, string Name, int Type);
+
+/// <summary>0 Normal, 1 Fighting… 16 Dark, 17 Fairy, in the order of the games since Gen 3.</summary>
+public sealed record TypeInfo(int Id, string Name);
 
 public sealed record MonInfo
 {
@@ -89,6 +93,8 @@ public sealed record MonInfo
     public required bool IsShiny { get; init; }
     public required int HeldItemId { get; init; }
     public required string? HeldItem { get; init; }
+    /// <summary>One or two.</summary>
+    public required IReadOnlyList<TypeInfo> Types { get; init; }
     public required IReadOnlyList<MoveInfo> Moves { get; init; }
     public required string OtName { get; init; }
     public required int Tid { get; init; }
